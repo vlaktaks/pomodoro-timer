@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { Priority, Task, TaskStatus } from '../types';
 import { uid } from '../types';
 import { dayKey, formatDuration } from '../lib/timer';
+import { useT } from '../lib/lang';
+import type { TKey } from '../lib/i18n';
 
 interface Props {
   tasks: Task[];
@@ -10,13 +12,20 @@ interface Props {
   onFocusTask: (id: string | null) => void;
 }
 
-const STATUS_LABEL: Record<TaskStatus, string> = {
-  todo: 'open',
-  progress: 'bezig',
-  done: 'klaar',
+const STATUS_KEY: Record<TaskStatus, TKey> = {
+  todo: 'statusOpen',
+  progress: 'statusProgress',
+  done: 'statusDone',
+};
+
+const PRIORITY_KEY: Record<Priority, TKey> = {
+  laag: 'prioLow',
+  normaal: 'prioNormal',
+  hoog: 'prioHigh',
 };
 
 export default function Tasks({ tasks, onChange, focusTaskId, onFocusTask }: Props) {
+  const t = useT();
   const [title, setTitle] = useState('');
   const [priority, setPriority] = useState<Priority>('normaal');
   const [due, setDue] = useState('');
@@ -32,7 +41,7 @@ export default function Tasks({ tasks, onChange, focusTaskId, onFocusTask }: Pro
   const today = dayKey();
 
   const patch = (id: string, changes: Partial<Task>) =>
-    onChange(tasks.map((t) => (t.id === id ? { ...t, ...changes } : t)));
+    onChange(tasks.map((task) => (task.id === id ? { ...task, ...changes } : task)));
 
   const addTask = () => {
     const trimmed = title.trim();
@@ -63,12 +72,12 @@ export default function Tasks({ tasks, onChange, focusTaskId, onFocusTask }: Pro
     setSubtaskDraft((d) => ({ ...d, [task.id]: '' }));
   };
 
-  const visible = tasks.filter((t) => {
+  const visible = tasks.filter((task) => {
     const q = query.trim().toLowerCase();
-    if (q && !t.title.toLowerCase().includes(q) && !t.labels.some((l) => l.toLowerCase().includes(q))) return false;
-    if (openOnly && t.status === 'done') return false;
-    if (highOnly && t.priority !== 'hoog') return false;
-    if (overdueOnly && !(t.due && t.due < today && t.status !== 'done')) return false;
+    if (q && !task.title.toLowerCase().includes(q) && !task.labels.some((l) => l.toLowerCase().includes(q))) return false;
+    if (openOnly && task.status === 'done') return false;
+    if (highOnly && task.priority !== 'hoog') return false;
+    if (overdueOnly && !(task.due && task.due < today && task.status !== 'done')) return false;
     return true;
   });
 
@@ -83,162 +92,162 @@ export default function Tasks({ tasks, onChange, focusTaskId, onFocusTask }: Pro
       >
         <input
           className="input"
-          placeholder="Nieuwe taak"
+          placeholder={t('taskPlaceholder')}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          aria-label="Naam van de nieuwe taak"
+          aria-label={t('taskPlaceholder')}
         />
         <div className="task-form-row">
           <select
             className="input"
             value={priority}
             onChange={(e) => setPriority(e.target.value as Priority)}
-            aria-label="Prioriteit"
+            aria-label={t('taskPriority')}
           >
-            <option value="laag">Laag</option>
-            <option value="normaal">Normaal</option>
-            <option value="hoog">Hoog</option>
+            {(Object.keys(PRIORITY_KEY) as Priority[]).map((p) => (
+              <option key={p} value={p}>{t(PRIORITY_KEY[p])}</option>
+            ))}
           </select>
           <input
             className="input"
             type="date"
             value={due}
             onChange={(e) => setDue(e.target.value)}
-            aria-label="Deadline"
+            aria-label={t('taskDue')}
           />
           <input
             className="input"
-            placeholder="Labels, comma-gescheiden"
+            placeholder={t('taskLabels')}
             value={labels}
             onChange={(e) => setLabels(e.target.value)}
-            aria-label="Labels"
+            aria-label={t('taskLabels')}
           />
-          <button className="btn primary" type="submit">Toevoegen</button>
+          <button className="btn primary" type="submit">{t('taskAdd')}</button>
         </div>
       </form>
 
       <div className="task-filters">
         <input
           className="input"
-          placeholder="Zoeken"
+          placeholder={t('taskSearch')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          aria-label="Taken zoeken"
+          aria-label={t('taskSearch')}
         />
         <label>
           <input type="checkbox" checked={openOnly} onChange={(e) => setOpenOnly(e.target.checked)} />
-          Alleen open
+          {t('filterOpen')}
         </label>
         <label>
           <input type="checkbox" checked={highOnly} onChange={(e) => setHighOnly(e.target.checked)} />
-          Alleen hoog
+          {t('filterHigh')}
         </label>
         <label>
           <input type="checkbox" checked={overdueOnly} onChange={(e) => setOverdueOnly(e.target.checked)} />
-          Alleen verlopen
+          {t('filterOverdue')}
         </label>
       </div>
 
       <ul className="task-list">
-        {visible.length === 0 && <li className="empty">Geen taken. Voeg hierboven je eerste taak toe.</li>}
-        {visible.map((t) => {
-          const overdue = t.due !== null && t.due < today && t.status !== 'done';
-          const focused = focusTaskId === t.id;
+        {visible.length === 0 && <li className="empty">{t('taskEmpty')}</li>}
+        {visible.map((task) => {
+          const overdue = task.due !== null && task.due < today && task.status !== 'done';
+          const focused = focusTaskId === task.id;
           return (
-            <li key={t.id} className={`task-item ${overdue ? 'overdue' : ''} ${focused ? 'focused' : ''}`}>
+            <li key={task.id} className={`task-item ${overdue ? 'overdue' : ''} ${focused ? 'focused' : ''}`}>
               <div className="task-head">
-                {editingId === t.id ? (
+                {editingId === task.id ? (
                   <input
                     className="input slim"
                     value={editTitle}
                     autoFocus
                     onChange={(e) => setEditTitle(e.target.value)}
                     onBlur={() => {
-                      if (editTitle.trim()) patch(t.id, { title: editTitle.trim() });
+                      if (editTitle.trim()) patch(task.id, { title: editTitle.trim() });
                       setEditingId(null);
                     }}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && editTitle.trim()) {
-                        patch(t.id, { title: editTitle.trim() });
+                        patch(task.id, { title: editTitle.trim() });
                         setEditingId(null);
                       }
                       if (e.key === 'Escape') setEditingId(null);
                     }}
-                    aria-label="Taamnaam bewerken"
+                    aria-label={t('taskRename')}
                   />
                 ) : (
-                  <span className="task-title">{t.title}</span>
+                  <span className="task-title">{task.title}</span>
                 )}
                 <select
                   className="input slim"
-                  value={t.status}
-                  onChange={(e) => patch(t.id, { status: e.target.value as TaskStatus })}
-                  aria-label="Status van hun taak"
+                  value={task.status}
+                  onChange={(e) => patch(task.id, { status: e.target.value as TaskStatus })}
+                  aria-label={t('statusOpen')}
                 >
-                  <option value="todo">{STATUS_LABEL.todo}</option>
-                  <option value="progress">{STATUS_LABEL.progress}</option>
-                  <option value="done">{STATUS_LABEL.done}</option>
+                  {(Object.keys(STATUS_KEY) as TaskStatus[]).map((s) => (
+                    <option key={s} value={s}>{t(STATUS_KEY[s])}</option>
+                  ))}
                 </select>
                 <select
                   className="input slim"
-                  value={t.priority}
-                  onChange={(e) => patch(t.id, { priority: e.target.value as Priority })}
-                  aria-label="Prioriteit van hun taak"
+                  value={task.priority}
+                  onChange={(e) => patch(task.id, { priority: e.target.value as Priority })}
+                  aria-label={t('taskPriority')}
                 >
-                  <option value="laag">Laag</option>
-                  <option value="normaal">Normaal</option>
-                  <option value="hoog">Hoog</option>
+                  {(Object.keys(PRIORITY_KEY) as Priority[]).map((p) => (
+                    <option key={p} value={p}>{t(PRIORITY_KEY[p])}</option>
+                  ))}
                 </select>
                 <input
                   className="input slim"
                   type="date"
-                  value={t.due ?? ''}
-                  onChange={(e) => patch(t.id, { due: e.target.value || null })}
-                  aria-label="Deadline van hun taak"
+                  value={task.due ?? ''}
+                  onChange={(e) => patch(task.id, { due: e.target.value || null })}
+                  aria-label={t('taskDue')}
                 />
                 <button
                   className="btn ghost slim"
                   onClick={() => {
-                    setEditingId(t.id);
-                    setEditTitle(t.title);
+                    setEditingId(task.id);
+                    setEditTitle(task.title);
                   }}
                 >
-                  Hernoem
+                  {t('taskRename')}
                 </button>
                 <button
                   className="btn ghost danger slim"
-                  onClick={() => onChange(tasks.filter((x) => x.id !== t.id))}
+                  onClick={() => onChange(tasks.filter((x) => x.id !== task.id))}
                 >
-                  Verwijderen
+                  {t('taskDelete')}
                 </button>
               </div>
 
               <div className="task-meta">
-                {t.labels.map((l) => (
+                {task.labels.map((l) => (
                   <span key={l} className="chip">{l}</span>
                 ))}
-                {t.due && (
-                  <span className={`chip ${overdue ? 'chip-alert' : ''}`}>deadline {t.due}</span>
+                {task.due && (
+                  <span className={`chip ${overdue ? 'chip-alert' : ''}`}>{t('taskDue')} {task.due}</span>
                 )}
-                <span className="chip chip-focus">{formatDuration(t.focusedSeconds)} gefocust</span>
+                <span className="chip chip-focus">{formatDuration(task.focusedSeconds)} {t('taskFocused')}</span>
                 <button
                   className={`btn ${focused ? 'primary' : ''} slim`}
-                  onClick={() => onFocusTask(focused ? null : t.id)}
+                  onClick={() => onFocusTask(focused ? null : task.id)}
                 >
-                  {focused ? 'Focussen stoppen' : 'Focussen op deze taak'}
+                  {focused ? t('taskFocusStop') : t('taskFocus')}
                 </button>
               </div>
 
               <ul className="subtasks">
-                {t.subtasks.map((s) => (
+                {task.subtasks.map((s) => (
                   <li key={s.id}>
                     <label>
                       <input
                         type="checkbox"
                         checked={s.done}
                         onChange={(e) =>
-                          patch(t.id, {
-                            subtasks: t.subtasks.map((x) => (x.id === s.id ? { ...x, done: e.target.checked } : x)),
+                          patch(task.id, {
+                            subtasks: task.subtasks.map((x) => (x.id === s.id ? { ...x, done: e.target.checked } : x)),
                           })
                         }
                       />
@@ -246,8 +255,8 @@ export default function Tasks({ tasks, onChange, focusTaskId, onFocusTask }: Pro
                     </label>
                     <button
                       className="btn ghost tiny"
-                      onClick={() => patch(t.id, { subtasks: t.subtasks.filter((x) => x.id !== s.id) })}
-                      aria-label={`Subtaak ${s.title} verwijderen`}
+                      onClick={() => patch(task.id, { subtasks: task.subtasks.filter((x) => x.id !== s.id) })}
+                      aria-label={`${s.title} ×`}
                     >
                       ×
                     </button>
@@ -258,15 +267,15 @@ export default function Tasks({ tasks, onChange, focusTaskId, onFocusTask }: Pro
                 className="subtask-form"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  addSubtask(t);
+                  addSubtask(task);
                 }}
               >
                 <input
                   className="input slim"
-                  placeholder="Subtaak toevoegen"
-                  value={subtaskDraft[t.id] ?? ''}
-                  onChange={(e) => setSubtaskDraft((d) => ({ ...d, [t.id]: e.target.value }))}
-                  aria-label={`Subtaak toevoegen aan ${t.title}`}
+                  placeholder={t('subtaskAdd')}
+                  value={subtaskDraft[task.id] ?? ''}
+                  onChange={(e) => setSubtaskDraft((d) => ({ ...d, [task.id]: e.target.value }))}
+                  aria-label={t('subtaskAdd')}
                 />
                 <button className="btn ghost tiny" type="submit">+</button>
               </form>

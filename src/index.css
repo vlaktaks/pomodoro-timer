@@ -736,6 +736,64 @@ body::before {
   margin: 0.5rem 0 1rem;
 }
 
+/* --- Footer --- */
+.footer {
+  margin-top: 1rem;
+  padding: 0.75rem 0 0.25rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: center;
+}
+
+.gh-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.85rem;
+  transition: color 0.2s;
+}
+
+.gh-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 1px;
+  width: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+
+.gh-link:hover {
+  color: var(--accent);
+}
+
+.gh-link:hover::after {
+  transform: scaleX(1);
+}
+
+.gh-icon {
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.gh-link:hover .gh-icon {
+  transform: translateY(-2px) rotate(-8deg);
+  filter: drop-shadow(0 0 6px var(--accent));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gh-link,
+  .gh-link::after,
+  .gh-icon {
+    transition: none;
+  }
+}
+
 /* --- Reduced motion --- */
 @media (prefers-reduced-motion: reduce) {
   .ambient {

@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react';
 import type { Mode, Settings, TimerState } from '../types';
-import { MODE_LABEL } from '../types';
 import { durationMs, formatClock, remainingMs } from '../lib/timer';
+import { useT } from '../lib/lang';
+import type { TKey } from '../lib/i18n';
 
 interface Props {
   timer: TimerState;
@@ -14,6 +15,7 @@ interface Props {
 }
 
 const MODES: Mode[] = ['focus', 'short', 'long'];
+const MODE_KEY: Record<Mode, TKey> = { focus: 'modeFocus', short: 'modeShort', long: 'modeLong' };
 
 function modeColor(mode: Mode, accent: string): string {
   if (mode === 'focus') return accent;
@@ -22,6 +24,7 @@ function modeColor(mode: Mode, accent: string): string {
 }
 
 export default function Timer({ timer, settings, now, todayCounts, onMode, onToggle, onReset }: Props) {
+  const t = useT();
   const dur = durationMs(timer.mode, settings.durations);
   const rem = remainingMs(timer, now);
   const progress = dur > 0 ? 1 - rem / dur : 0;
@@ -40,7 +43,7 @@ export default function Timer({ timer, settings, now, todayCounts, onMode, onTog
             className={`mode-tab ${timer.mode === mode ? 'active' : ''}`}
             onClick={() => onMode(mode)}
           >
-            {MODE_LABEL[mode]}
+            {t(MODE_KEY[mode])}
             <span className="count">{todayCounts[mode]}</span>
           </button>
         ))}
@@ -62,22 +65,22 @@ export default function Timer({ timer, settings, now, todayCounts, onMode, onTog
             </svg>
             <div className="readout">
               <span className="clock" aria-live="polite">{formatClock(rem)}</span>
-              <span className="clock-label">{MODE_LABEL[timer.mode]}</span>
+              <span className="clock-label">{t(MODE_KEY[timer.mode])}</span>
             </div>
           </div>
         ) : (
           <div className="digits-wrap">
             <span className="clock big" aria-live="polite">{formatClock(rem)}</span>
-            <span className="clock-label">{MODE_LABEL[timer.mode]}</span>
+            <span className="clock-label">{t(MODE_KEY[timer.mode])}</span>
           </div>
         )}
       </div>
 
       <div className="timer-controls">
         <button className="btn primary" onClick={onToggle}>
-          {timer.running ? 'Pauze' : 'Start'}
+          {timer.running ? t('pause') : t('start')}
         </button>
-        <button className="btn" onClick={onReset}>Reset</button>
+        <button className="btn" onClick={onReset}>{t('reset')}</button>
       </div>
     </section>
   );

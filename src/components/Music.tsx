@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { KEYS, deleteFile, getFile, loadJSON, putFile, saveJSON } from '../lib/storage';
 import { uid } from '../types';
+import { useT } from '../lib/lang';
 
 interface TrackMeta {
   id: string;
@@ -8,6 +9,7 @@ interface TrackMeta {
 }
 
 export default function Music() {
+  const t = useT();
   const [tracks, setTracks] = useState<TrackMeta[]>(() => loadJSON(KEYS.tracks, [] as TrackMeta[]));
   const [current, setCurrent] = useState(-1);
   const [playing, setPlaying] = useState(false);
@@ -56,7 +58,7 @@ export default function Music() {
       await putFile(id, file);
       added.push({ id, name: file.name });
     }
-    setTracks((t) => [...t, ...added]);
+    setTracks((prev) => [...prev, ...added]);
   };
 
   const remove = async (index: number) => {
@@ -66,13 +68,13 @@ export default function Music() {
       audioRef.current?.pause();
       setCurrent(-1);
     }
-    setTracks((t) => t.filter((_, i) => i !== index));
+    setTracks((prev) => prev.filter((_, i) => i !== index));
   };
 
   return (
     <section className="panel">
-      <h2>Muziek</h2>
-      <p className="hint">Lokale bestanden (mp3/ogg). Niets wordt ge-upload: alles blijft in je browser.</p>
+      <h2>{t('musicTitle')}</h2>
+      <p className="hint">{t('musicHint')}</p>
       <input
         type="file"
         accept="audio/*"
@@ -81,24 +83,30 @@ export default function Music() {
           if (e.target.files) void addFiles(e.target.files);
           e.target.value = '';
         }}
-        aria-label="Tracks toevoegen"
+        aria-label={t('musicAdd')}
       />
-      {tracks.length === 0 && <p className="empty">Nog geen tracks. Voeg je eigen mp3- of ogg-bestanden toe.</p>}
+      {tracks.length === 0 && <p className="empty">{t('musicEmpty')}</p>}
       <ul className="track-list">
         {tracks.map((track, i) => (
           <li key={track.id} className={i === current ? 'track active' : 'track'}>
-            <button className="btn ghost slim" onClick={() => void loadTrack(i)} aria-label={`Speel ${track.name}`}>
+            <button className="btn ghost slim" onClick={() => void loadTrack(i)} aria-label={track.name}>
               {i === current && playing ? '◆' : '▶'}
             </button>
             <span className="track-name">{track.name}</span>
-            <button className="btn ghost danger tiny" onClick={() => void remove(i)} aria-label={`${track.name} verwijderen`}>×</button>
+            <button className="btn ghost danger tiny" onClick={() => void remove(i)} aria-label={`${track.name} ×`}>
+              ×
+            </button>
           </li>
         ))}
       </ul>
       <div className="music-controls">
-        <button className="btn" onClick={toggle}>{playing ? 'Pauze' : 'Afspelen'}</button>
-        <button className="btn" onClick={() => tracks.length > 0 && void loadTrack((current + 1) % tracks.length)} disabled={tracks.length === 0}>
-          Volgende
+        <button className="btn" onClick={toggle}>{playing ? t('musicPause') : t('musicPlay')}</button>
+        <button
+          className="btn"
+          onClick={() => tracks.length > 0 && void loadTrack((current + 1) % tracks.length)}
+          disabled={tracks.length === 0}
+        >
+          {t('musicNext')}
         </button>
         <input
           type="range"
@@ -106,7 +114,7 @@ export default function Music() {
           max="100"
           value={volume}
           onChange={(e) => setVolume(Number(e.target.value))}
-          aria-label="Volume"
+          aria-label={t('musicVolume')}
         />
       </div>
       <audio

@@ -13,6 +13,8 @@ import {
 import { playAlarm } from './lib/alarm';
 import { notify } from './lib/notify';
 import { FACTS } from './lib/facts';
+import { t, type Lang } from './lib/i18n';
+import { LangContext } from './lib/lang';
 import AmbientLayer from './components/AmbientLayer';
 import ChallengePanel from './components/ChallengePanel';
 import Music from './components/Music';
@@ -23,6 +25,8 @@ import Tasks from './components/Tasks';
 import Timer from './components/Timer';
 
 type Tab = 'taken' | 'stats' | 'instellingen';
+
+const GITHUB_URL = 'https://github.com/vlaktaks/pomodoro-timer';
 
 export default function App() {
   const today = dayKey();
@@ -44,6 +48,7 @@ export default function App() {
   const [focusTaskId, setFocusTaskId] = useState<string | null>(() =>
     loadJSON(KEYS.focusTask, null as string | null),
   );
+  const [lang, setLang] = useState<Lang>(() => loadJSON('pomodoro.lang', 'nl' as Lang));
   const [now, setNow] = useState(() => Date.now());
   const [tab, setTab] = useState<Tab>('taken');
   const [helpOpen, setHelpOpen] = useState(false);
@@ -55,6 +60,7 @@ export default function App() {
   const timerRef = useRef(timer);
   const historyRef = useRef(history);
   const focusTaskRef = useRef(focusTaskId);
+  const langRef = useRef(lang);
   useEffect(() => {
     settingsRef.current = settings;
   }, [settings]);
@@ -67,6 +73,9 @@ export default function App() {
   useEffect(() => {
     focusTaskRef.current = focusTaskId;
   }, [focusTaskId]);
+  useEffect(() => {
+    langRef.current = lang;
+  }, [lang]);
 
   // Persistence.
   useEffect(() => {
@@ -87,6 +96,9 @@ export default function App() {
   useEffect(() => {
     saveJSON(KEYS.focusTask, focusTaskId);
   }, [focusTaskId]);
+  useEffect(() => {
+    saveJSON('pomodoro.lang', lang);
+  }, [lang]);
 
   // Accent color drives the whole theme.
   useEffect(() => {
@@ -124,12 +136,12 @@ export default function App() {
   // Start or pause the current session.
   const startPause = useCallback(() => {
     const s = settingsRef.current;
-    const t = timerRef.current;
-    if (t.running) {
-      setTimer({ ...t, running: false, endsAt: null, remainingMs: remainingMs(t, Date.now()) });
+    const tState = timerRef.current;
+    if (tState.running) {
+      setTimer({ ...tState, running: false, endsAt: null, remainingMs: remainingMs(tState, Date.now()) });
     } else {
-      const rem = t.remainingMs > 0 ? t.remainingMs : durationMs(t.mode, s.durations);
-      setTimer({ ...t, running: true, endsAt: Date.now() + rem, remainingMs: rem });
+      const rem = tState.remainingMs > 0 ? tState.remainingMs : durationMs(tState.mode, s.durations);
+      setTimer({ ...tState, running: true, endsAt: Date.now() + rem, remainingMs: rem });
       setNow(Date.now());
     }
   }, []);
@@ -141,15 +153,15 @@ export default function App() {
 
   const resetTimer = useCallback(() => {
     const dur = durationMs(timerRef.current.mode, settingsRef.current.durations);
-    setTimer((t) => ({ ...t, running: false, endsAt: null, remainingMs: dur }));
+    setTimer((prev) => ({ ...prev, running: false, endsAt: null, remainingMs: dur }));
   }, []);
 
   // Credit a finished session and move to the next mode.
   const finishSession = useCallback(
     (silent: boolean) => {
       const s = settingsRef.current;
-      const t = timerRef.current;
-      const mode = t.mode;
+      const tState = timerRef.current;
+      const mode = tState.mode;
       const seconds = Math.round(durationMs(mode, s.durations) / 1000);
       const key = dayKey();
 
@@ -177,7 +189,7 @@ export default function App() {
         const next = nextMode(mode, focusCount, s.sessionsUntilLong);
         if (!silent) {
           playAlarm(s.alarm);
-          void notify('Pomodoro', 'Focus voorbij. Neem een pauze.');
+          void notify('Pomodoro', t(langRef.current, 'notifyFocusEnd'));
         }
         setTimer({
           mode: next,
@@ -188,7 +200,7 @@ export default function App() {
       } else {
         if (!silent) {
           playAlarm(s.alarm);
-          void notify('Pomodoro', 'Pauze voorbij. Terug naar focus.');
+          void notify('Pomodoro', t(langRef.current, 'notifyBreakEnd'));
         }
         setTimer({
           mode: 'focus',
@@ -241,13 +253,13 @@ export default function App() {
   }, [todayMinutes, challenge]);
 
   const giveUp = () => {
-    if (confirm('Challenge opgeven? De goal van vandaag gaat naar null.')) {
+    if (confirm(t(langRef.current, 'challengeGiveUpConfirm'))) {
       setChallenge((c) => ({ ...c, accepted: false, completed: false, goalMinutes: 0 }));
     }
   };
 
   const resetToday = () => {
-    if (confirm('Weet je zeker dat je de tellers van vandaag wilt resetten?')) {
+    if (confirm(t(langRef.current, 'resetTodayConfirm'))) {
       setHistory((h) => {
         const next = { ...h };
         delete next[today];
@@ -298,92 +310,126 @@ export default function App() {
 
   const streak = useMemo(() => computeStreak(history, today), [history, today]);
   const todayCounts = history[today]?.counts ?? { focus: 0, short: 0, long: 0 };
+  const tr = (key: Parameters<typeof t>[1]) => t(lang, key);
 
   return (
-    <div className={`app ${settings.background === 'afbeelding' && bgUrl ? 'bg-image' : ''}`}>
-      {settings.background === 'afbeelding' && bgUrl && (
-        <div className="bg-layer" style={{ backgroundImage: `url(${bgUrl})` }} aria-hidden="true" />
-      )}
-      <AmbientLayer kind={settings.ambient} />
+    <LangContext.Provider value={lang}>
+      <div className={`app ${settings.background === 'afbeelding' && bgUrl ? 'bg-image' : ''}`}>
+        {settings.background === 'afbeelding' && bgUrl && (
+          <div className="bg-layer" style={{ backgroundImage: `url(${bgUrl})` }} aria-hidden="true" />
+        )}
+        <AmbientLayer kind={settings.ambient} />
 
-      <header className="topbar">
-        <h1>Pomodoro</h1>
-        <div className="streak" title="Dagelijkse streak op gefocuste tijd">
-          <span className="streak-current">{streak.current} dagen</span>
-          <span className="streak-best">beste: {streak.best}</span>
-        </div>
-        <button className="btn ghost slim" onClick={() => setHelpOpen(true)}>Sneltoetsen ?</button>
-      </header>
-
-      <main className="grid">
-        <div className="col-left">
-          <Timer
-            timer={timer}
-            settings={settings}
-            now={now}
-            todayCounts={todayCounts}
-            onMode={switchMode}
-            onToggle={startPause}
-            onReset={resetTimer}
-          />
-          <ChallengePanel
-            challenge={challenge}
-            todayMinutes={todayMinutes}
-            onGoal={(minutes) => setChallenge((c) => ({ ...c, goalMinutes: minutes }))}
-            onAccept={() => setChallenge((c) => ({ ...c, accepted: true, completed: false, date: today }))}
-            onGiveUp={giveUp}
-            onShowReward={() => setReward(FACTS[Math.floor(Math.random() * FACTS.length)])}
-          />
-          <Music />
-        </div>
-
-        <div className="col-right">
-          <div className="tabs" role="tablist">
-            {(['taken', 'stats', 'instellingen'] as Tab[]).map((t) => (
-              <button
-                key={t}
-                role="tab"
-                aria-selected={tab === t}
-                className={`tab ${tab === t ? 'active' : ''}`}
-                onClick={() => setTab(t)}
-              >
-                {t === 'taken' ? 'Taken' : t === 'stats' ? 'Statistieken' : 'Instellingen'}
-              </button>
-            ))}
+        <header className="topbar">
+          <h1>Pomodoro</h1>
+          <div className="streak" title={tr('streakBest')}>
+            <span className="streak-current">
+              {streak.current} {tr('streakDays')}
+            </span>
+            <span className="streak-best">
+              {tr('streakBest')} {streak.best}
+            </span>
           </div>
-          {tab === 'taken' && (
-            <Tasks
-              tasks={tasks}
-              onChange={setTasks}
-              focusTaskId={focusTaskId}
-              onFocusTask={setFocusTaskId}
-            />
-          )}
-          {tab === 'stats' && <Stats history={history} tasks={tasks} today={today} />}
-          {tab === 'instellingen' && (
-            <SettingsPanel
+          <button className="btn ghost slim" onClick={() => setHelpOpen(true)}>
+            {tr('shortcuts')} ?
+          </button>
+        </header>
+
+        <main className="grid">
+          <div className="col-left">
+            <Timer
+              timer={timer}
               settings={settings}
-              patch={patchSettings}
-              onResetToday={resetToday}
-              onExport={exportData}
-              bgUrl={bgUrl}
-              onUploadBg={(f) => void uploadBg(f)}
+              now={now}
+              todayCounts={todayCounts}
+              onMode={switchMode}
+              onToggle={startPause}
+              onReset={resetTimer}
             />
-          )}
-        </div>
-      </main>
-
-      <Shortcuts open={helpOpen} onClose={() => setHelpOpen(false)} />
-
-      {reward && (
-        <div className="overlay" onClick={() => setReward(null)}>
-          <div className="panel modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Beloning">
-            <h2>Challenge gehaald</h2>
-            <p className="fact">{reward}</p>
-            <button className="btn primary" onClick={() => setReward(null)}>Mooi!</button>
+            <ChallengePanel
+              challenge={challenge}
+              todayMinutes={todayMinutes}
+              onGoal={(minutes) => setChallenge((c) => ({ ...c, goalMinutes: minutes }))}
+              onAccept={() => setChallenge((c) => ({ ...c, accepted: true, completed: false, date: today }))}
+              onGiveUp={giveUp}
+              onShowReward={() => setReward(FACTS[Math.floor(Math.random() * FACTS.length)])}
+            />
+            <Music />
           </div>
-        </div>
-      )}
-    </div>
+
+          <div className="col-right">
+            <div className="tabs" role="tablist">
+              {(
+                [
+                  ['taken', 'tasksTitle'],
+                  ['stats', 'statsTitle'],
+                  ['instellingen', 'settingsTitle'],
+                ] as [Tab, Parameters<typeof t>[1]][]
+              ).map(([id, labelKey]) => (
+                <button
+                  key={id}
+                  role="tab"
+                  aria-selected={tab === id}
+                  className={`tab ${tab === id ? 'active' : ''}`}
+                  onClick={() => setTab(id)}
+                >
+                  {tr(labelKey)}
+                </button>
+              ))}
+            </div>
+            {tab === 'taken' && (
+              <Tasks
+                tasks={tasks}
+                onChange={setTasks}
+                focusTaskId={focusTaskId}
+                onFocusTask={setFocusTaskId}
+              />
+            )}
+            {tab === 'stats' && <Stats history={history} tasks={tasks} today={today} />}
+            {tab === 'instellingen' && (
+              <SettingsPanel
+                settings={settings}
+                patch={patchSettings}
+                onResetToday={resetToday}
+                onExport={exportData}
+                bgUrl={bgUrl}
+                onUploadBg={(f) => void uploadBg(f)}
+                lang={lang}
+                onLang={setLang}
+              />
+            )}
+          </div>
+        </main>
+
+        <footer className="footer">
+          <a
+            className="gh-link"
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg className="gh-icon" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.1-.28-.15-.45-.49 0-.48.45-.01.83.17 1.1.41.63.7 1.56 1.02 2.36.79.1-.63.37-1.02.67-1.25-2.01-.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.1-.28-.15-.45-.49 0-.48.45-.01.83.17 1.1.41.63.7 1.56 1.02 2.36.79.18-.63.45-1.02.75-1.25-2.29-.26-4.55-1.13-4.55-5.03 0-1.11.38-2.02 1.01-2.73-.1-.25-.44-1.27.1-2.64 0 0 .83-.27 2.72 1.02.79-.22 1.63-.33 2.47-.33.84 0 1.68.11 2.47.33 1.89-1.29 2.72-1.02 2.72-1.02.54 1.37.2 2.39.1 2.64.63.71 1.01 1.62 1.01 2.73 0 3.91-2.27 4.77-4.54 5.02.36.31.68.92.68 1.85 0 1.33-.01 2.4-.01 2.75 0 .21.15.46.55.38C13.71 14.53 16 11.54 16 8 16 3.58 12.42 0 8 0Z"
+              />
+            </svg>
+            <span>{tr('footerGithub')}</span>
+          </a>
+        </footer>
+
+        <Shortcuts open={helpOpen} onClose={() => setHelpOpen(false)} />
+
+        {reward && (
+          <div className="overlay" onClick={() => setReward(null)}>
+            <div className="panel modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={tr('rewardTitle')}>
+              <h2>{tr('rewardTitle')}</h2>
+              <p className="fact">{reward}</p>
+              <button className="btn primary" onClick={() => setReward(null)}>{tr('rewardClose')}</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </LangContext.Provider>
   );
 }

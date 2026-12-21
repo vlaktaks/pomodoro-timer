@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] — 2026-12-21
+
+### Added
+
+- Language dropdown in settings (Nederlands / English) with persisted choice and
+  full UI translation via a typed dictionary (`src/lib/i18n.ts` + React context).
+- GitHub footer link (octocat icon, target `_blank`) with hover glow and underline
+  animation, respecting prefers-reduced-motion.
+
+[1.1.0]: https://github.com/vlaktaks/pomodoro-timer/releases/tag/v1.1.0
+
 ## [1.0.0] — 2026-12-21
 
 ### Added
