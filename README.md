@@ -65,6 +65,11 @@ Fonts v24 (https://fonts.google.com/specimen/JetBrains+Mono), licensed under the
 SIL Open Font License 1.1. It is served locally via `@font-face`, so the app never
 fetches fonts at runtime.
 
+## License
+
+Licensed under the MIT license. See [LICENSE](LICENSE).
+Copyright (c) 2026 J.P. Ramackers.
+
 ## Rollback
 
 ```bash

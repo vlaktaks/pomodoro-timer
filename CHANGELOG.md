@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0] — 2026-12-21
+
+### Added
+
+- Christmas theme: a tree button in the header (next to shortcuts) toggles a
+  Christmas theme with falling snow and festive decorations; hover gives it a
+  Christmas-colored look. A settings toggle turns the feature on/off (off hides
+  the button and restores the normal theme). The choice persists in localStorage.
+  Pure CSS/JS, no new dependencies or CDN assets; respects prefers-reduced-motion.
+- MIT license: LICENSE file, package.json `license` field, and a README section.
+
+[0.1.0]: https://github.com/vlaktaks/pomodoro-timer/releases/tag/v0.1.0
+
 ## [1.2.2] — 2026-12-21
 
 ### Fixed
