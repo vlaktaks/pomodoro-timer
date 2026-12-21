@@ -144,6 +144,10 @@ export default function App() {
     const s = settingsRef.current;
     const tState = timerRef.current;
     if (tState.running) {
+      if (remainingMs(tState, Date.now()) <= 0) {
+        finishSession(false);
+        return;
+      }
       setTimer({ ...tState, running: false, endsAt: null, remainingMs: remainingMs(tState, Date.now()) });
     } else {
       const rem = tState.remainingMs > 0 ? tState.remainingMs : durationMs(tState.mode, s.durations);
@@ -284,7 +288,7 @@ export default function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
-      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.tagName === 'BUTTON' || el.isContentEditable)) return;
       if (e.code === 'Space') {
         e.preventDefault();
         startPause();

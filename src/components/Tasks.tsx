@@ -216,7 +216,10 @@ export default function Tasks({ tasks, onChange, focusTaskId, onFocusTask }: Pro
                 </button>
                 <button
                   className="btn ghost danger slim"
-                  onClick={() => onChange(tasks.filter((x) => x.id !== task.id))}
+                  onClick={() => {
+                    if (focusTaskId === task.id) onFocusTask(null);
+                    onChange(tasks.filter((x) => x.id !== task.id));
+                  }}
                 >
                   {t('taskDelete')}
                 </button>
