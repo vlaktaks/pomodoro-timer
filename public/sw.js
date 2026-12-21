@@ -1,4 +1,5 @@
-// Offline-first service worker: cache the shell, cache assets at runtime.
+// Offline-first service worker: network-first for navigations (so deploys reach
+// installed PWAs), cache-first for hashed assets, offline fallback to the shell.
 const CACHE = 'pomodoro-v1';
 
 self.addEventListener('install', (event) => {
@@ -17,6 +18,11 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (event.request.mode === 'navigate') {
+    // Network-first for navigations so new deploys reach installed PWAs.
+    event.respondWith(fetch(event.request).catch(() => caches.match('./')));
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then((hit) => {
       if (hit) return hit;
