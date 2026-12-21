@@ -58,6 +58,13 @@ app shell, so it keeps working offline after the first load.
 - Settings > "Exporteer alle data (JSON)" downloads everything except media blobs.
 - Settings > "Reset tellers van vandaag" clears today's counters (asks for confirmation).
 
+## Fonts
+
+JetBrains Mono (400/700, latin subset) is vendored under `src/fonts/` from Google
+Fonts v24 (https://fonts.google.com/specimen/JetBrains+Mono), licensed under the
+SIL Open Font License 1.1. It is served locally via `@font-face`, so the app never
+fetches fonts at runtime.
+
 ## Rollback
 
 ```bash

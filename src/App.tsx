@@ -321,7 +321,14 @@ export default function App() {
         <AmbientLayer kind={settings.ambient} />
 
         <header className="topbar">
-          <h1>Pomodoro</h1>
+          <div className="brand">
+            <svg className="logo-icon" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
+              <circle cx="32" cy="36" r="20" fill="none" stroke="currentColor" strokeWidth="4" />
+              <path className="logo-hand" d="M32 36 L32 22" stroke="currentColor" strokeWidth="4" />
+              <path d="M26 14 Q32 8 38 14" fill="none" stroke="currentColor" strokeWidth="3" />
+            </svg>
+            <h1>Pomodoro</h1>
+          </div>
           <div className="streak" title={tr('streakBest')}>
             <span className="streak-current">
               {streak.current} {tr('streakDays')}

@@ -1,3 +1,21 @@
+/* Vendored JetBrains Mono (Google Fonts, v24, latin subset, OFL license) so the
+   app stays offline-first; no CDN at runtime. */
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./fonts/JetBrainsMono-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./fonts/JetBrainsMono-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #0b1f4c;
   --bg-deep: #071634;
@@ -117,6 +135,32 @@ body::before {
   border-bottom: 1px solid var(--line);
   padding-bottom: 0.75rem;
   margin-bottom: 1rem;
+}
+
+/* Brand logo: Omarchy-style hover — lift, glow, hand swings. */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.logo-icon {
+  color: var(--accent);
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.logo-hand {
+  transition: transform 0.25s ease;
+  transform-origin: 32px 36px;
+}
+
+.brand:hover .logo-icon {
+  transform: translateY(-3px) scale(1.08);
+  filter: drop-shadow(0 0 8px var(--accent));
+}
+
+.brand:hover .logo-hand {
+  transform: rotate(24deg);
 }
 
 .topbar h1 {
@@ -796,6 +840,10 @@ body::before {
 
 /* --- Reduced motion --- */
 @media (prefers-reduced-motion: reduce) {
+  .logo-icon,
+  .logo-hand {
+    transition: none;
+  }
   .ambient {
     display: none;
   }

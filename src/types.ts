@@ -22,7 +22,7 @@ export const DEFAULT_SETTINGS: Settings = {
   style: 'ring',
   accent: '#3c8b52',
   background: 'patroon',
-  ambient: 'motes',
+  ambient: 'rain',
   alarm: 'ping',
   autoStart: true,
 };

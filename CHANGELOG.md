@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] — 2026-12-21
+
+### Added
+
+- Vendored JetBrains Mono (400/700, latin subset from Google Fonts v24, OFL license)
+  as the UI typeface via `@font-face`; the app stays offline-first, no CDN at runtime.
+- Brand logo in the header (ring + hand + leaf, accent-colored) with an Omarchy-style
+  hover effect: lift, glow, and the hand swings; respects prefers-reduced-motion.
+
+### Changed
+
+- Default ambient effect is rain.
+
+[1.2.0]: https://github.com/vlaktaks/pomodoro-timer/releases/tag/v1.2.0
+
 ## [1.1.1] — 2026-12-21
 
 ### Changed
