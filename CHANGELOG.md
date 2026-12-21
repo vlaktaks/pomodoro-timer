@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] — 2026-12-21
+
+### Added
+
+- Wall-clock deadline timer with focus / short break / long break modes, daily
+  per-mode counters, ring progress and digits-only variants, adjustable durations,
+  sessions-before-long-break, auto-start, stop/reset. Sessions survive refresh and
+  background tabs; a session that ended while the tab was closed is still credited.
+- Task list: add/edit/delete, priority, deadline, subtasks, labels, status;
+  search and filters (open only, high, overdue); per-task focus mode with growing
+  focused-time totals.
+- Daily streak based on focused time (current and best).
+- Daily challenge: goal in hours/minutes, accept, auto-complete with a reward fact,
+  give up with confirmation; resets at day rollover.
+- Local music player: user-added mp3/ogg files via IndexedDB, play/pause, next
+  track, volume. No external streams.
+- Statistics: focused time today / last 7 days / last 30 days, per day, per task.
+- Settings: timer style, accent color, background (pattern or own image via
+  IndexedDB), ambient effect (motes/stars/rain), alarm sound (WebAudio), auto-start,
+  session durations, reset today's counters, JSON export of all data.
+- Keyboard shortcuts: Space (start/pause), 1/2/3 (modes), ? (help overlay), Esc.
+- PWA: manifest, hand-rolled cache-first service worker, installable in Chromium/Edge.
+- Vitest suite for timer deadline logic, streak computation and per-task rollup.
+- CI workflow (test + build) and GitHub Pages deploy; Dependabot for npm and actions.
+
+[1.0.0]: https://github.com/vlaktaks/pomodoro-timer/releases/tag/v1.0.0
