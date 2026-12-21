@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] — 2026-12-21
+
+### Changed
+
+- Header is a three-column grid: brand left, streak centered, shortcuts button right.
+- The Tasks / Statistics / Settings tab row moved below the header line, right-aligned
+  under the shortcuts button, instead of sitting atop the right column.
+
+[1.2.1]: https://github.com/vlaktaks/pomodoro-timer/releases/tag/v1.2.1
+
 ## [1.2.0] — 2026-12-21
 
 ### Added

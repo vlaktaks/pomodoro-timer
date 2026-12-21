@@ -342,6 +342,26 @@ export default function App() {
           </button>
         </header>
 
+        <div className="tab-row" role="tablist">
+          {(
+            [
+              ['taken', 'tasksTitle'],
+              ['stats', 'statsTitle'],
+              ['instellingen', 'settingsTitle'],
+            ] as [Tab, Parameters<typeof t>[1]][]
+          ).map(([id, labelKey]) => (
+            <button
+              key={id}
+              role="tab"
+              aria-selected={tab === id}
+              className={`tab ${tab === id ? 'active' : ''}`}
+              onClick={() => setTab(id)}
+            >
+              {tr(labelKey)}
+            </button>
+          ))}
+        </div>
+
         <main className="grid">
           <div className="col-left">
             <Timer
@@ -365,25 +385,6 @@ export default function App() {
           </div>
 
           <div className="col-right">
-            <div className="tabs" role="tablist">
-              {(
-                [
-                  ['taken', 'tasksTitle'],
-                  ['stats', 'statsTitle'],
-                  ['instellingen', 'settingsTitle'],
-                ] as [Tab, Parameters<typeof t>[1]][]
-              ).map(([id, labelKey]) => (
-                <button
-                  key={id}
-                  role="tab"
-                  aria-selected={tab === id}
-                  className={`tab ${tab === id ? 'active' : ''}`}
-                  onClick={() => setTab(id)}
-                >
-                  {tr(labelKey)}
-                </button>
-              ))}
-            </div>
             {tab === 'taken' && (
               <Tasks
                 tasks={tasks}
