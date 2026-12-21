@@ -49,6 +49,7 @@ export interface TimerState {
   running: boolean;
   endsAt: number | null; // wall-clock ms; timer survives refresh via this
   remainingMs: number;
+  startedAt: number | null; // wall-clock ms when the session started; credit lands on this day
 }
 
 export interface DayRecord {

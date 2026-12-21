@@ -35,28 +35,28 @@ describe('dayKey / addDays', () => {
 
 describe('remainingMs', () => {
   it('runs down against the wall-clock deadline', () => {
-    const state: TimerState = { mode: 'focus', running: true, endsAt: 100000, remainingMs: 0 };
+    const state: TimerState = { mode: 'focus', running: true, endsAt: 100000, remainingMs: 0, startedAt: null };
     expect(remainingMs(state, 40000)).toBe(60000);
     expect(remainingMs(state, 95000)).toBe(5000);
   });
   it('never goes negative', () => {
-    const state: TimerState = { mode: 'focus', running: true, endsAt: 1000, remainingMs: 0 };
+    const state: TimerState = { mode: 'focus', running: true, endsAt: 1000, remainingMs: 0, startedAt: null };
     expect(remainingMs(state, 5000)).toBe(0);
   });
   it('paused timers keep their remaining value', () => {
-    const state: TimerState = { mode: 'short', running: false, endsAt: null, remainingMs: 120000 };
+    const state: TimerState = { mode: 'short', running: false, endsAt: null, remainingMs: 120000, startedAt: null };
     expect(remainingMs(state, 999999)).toBe(120000);
   });
 });
 
 describe('isFinished', () => {
   it('finishes exactly at the deadline', () => {
-    const state: TimerState = { mode: 'focus', running: true, endsAt: 1000, remainingMs: 0 };
+    const state: TimerState = { mode: 'focus', running: true, endsAt: 1000, remainingMs: 0, startedAt: null };
     expect(isFinished(state, 999)).toBe(false);
     expect(isFinished(state, 1000)).toBe(true);
   });
   it('paused timers are never finished', () => {
-    const state: TimerState = { mode: 'focus', running: false, endsAt: 1, remainingMs: 0 };
+    const state: TimerState = { mode: 'focus', running: false, endsAt: 1, remainingMs: 0, startedAt: null };
     expect(isFinished(state, 5000)).toBe(false);
   });
 });

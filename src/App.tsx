@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Challenge, DayRecord, Mode, Settings, Task, TimerState } from './types';
-import { DEFAULT_CHALLENGE, DEFAULT_SETTINGS, emptyDay } from './types';
+import { DEFAULT_CHALLENGE, DEFAULT_SETTINGS } from './types';
 import { KEYS, BG_IMAGE_ID, getFile, loadJSON, putFile, saveJSON } from './lib/storage';
 import {
   computeStreak,
@@ -13,6 +13,7 @@ import {
 import { playAlarm } from './lib/alarm';
 import { notify } from './lib/notify';
 import { FACTS } from './lib/facts';
+import { creditSession } from './lib/credit';
 import { t, type Lang } from './lib/i18n';
 import { LangContext } from './lib/lang';
 import AmbientLayer from './components/AmbientLayer';
@@ -38,6 +39,7 @@ export default function App() {
       running: false,
       endsAt: null,
       remainingMs: DEFAULT_SETTINGS.durations.focus * 60_000,
+      startedAt: null,
     }),
   );
   const [tasks, setTasks] = useState<Task[]>(() => loadJSON(KEYS.tasks, [] as Task[]));
@@ -61,6 +63,7 @@ export default function App() {
   const historyRef = useRef(history);
   const focusTaskRef = useRef(focusTaskId);
   const langRef = useRef(lang);
+  const tasksRef = useRef(tasks);
   useEffect(() => {
     settingsRef.current = settings;
   }, [settings]);
@@ -76,6 +79,9 @@ export default function App() {
   useEffect(() => {
     langRef.current = lang;
   }, [lang]);
+  useEffect(() => {
+    tasksRef.current = tasks;
+  }, [tasks]);
 
   // Persistence.
   useEffect(() => {
@@ -141,19 +147,19 @@ export default function App() {
       setTimer({ ...tState, running: false, endsAt: null, remainingMs: remainingMs(tState, Date.now()) });
     } else {
       const rem = tState.remainingMs > 0 ? tState.remainingMs : durationMs(tState.mode, s.durations);
-      setTimer({ ...tState, running: true, endsAt: Date.now() + rem, remainingMs: rem });
+      setTimer({ ...tState, running: true, endsAt: Date.now() + rem, remainingMs: rem, startedAt: Date.now() });
       setNow(Date.now());
     }
   }, []);
 
   const switchMode = useCallback((mode: Mode) => {
     const dur = durationMs(mode, settingsRef.current.durations);
-    setTimer({ mode, running: false, endsAt: null, remainingMs: dur });
+    setTimer({ mode, running: false, endsAt: null, remainingMs: dur, startedAt: null });
   }, []);
 
   const resetTimer = useCallback(() => {
     const dur = durationMs(timerRef.current.mode, settingsRef.current.durations);
-    setTimer((prev) => ({ ...prev, running: false, endsAt: null, remainingMs: dur }));
+    setTimer((prev) => ({ ...prev, running: false, endsAt: null, remainingMs: dur, startedAt: null }));
   }, []);
 
   // Credit a finished session and move to the next mode.
@@ -163,29 +169,14 @@ export default function App() {
       const tState = timerRef.current;
       const mode = tState.mode;
       const seconds = Math.round(durationMs(mode, s.durations) / 1000);
-      const key = dayKey();
-
-      setHistory((h) => {
-        const day = h[key] ?? emptyDay();
-        return {
-          ...h,
-          [key]: {
-            ...day,
-            focusedSeconds: day.focusedSeconds + (mode === 'focus' ? seconds : 0),
-            sessions: day.sessions + 1,
-            counts: { ...day.counts, [mode]: day.counts[mode] + 1 },
-          },
-        };
-      });
+      // Credit lands on the day the session started, not the day it finished.
+      const creditDay = dayKey(new Date(tState.startedAt ?? Date.now()));
+      const credited = creditSession(historyRef.current, tasksRef.current, mode, seconds, focusTaskRef.current, creditDay);
+      setHistory(credited.history);
+      setTasks(credited.tasks);
 
       if (mode === 'focus') {
-        const tid = focusTaskRef.current;
-        if (tid) {
-          setTasks((ts) =>
-            ts.map((x) => (x.id === tid ? { ...x, focusedSeconds: x.focusedSeconds + seconds } : x)),
-          );
-        }
-        const focusCount = (historyRef.current[key]?.counts.focus ?? 0) + 1;
+        const focusCount = credited.history[creditDay].counts.focus;
         const next = nextMode(mode, focusCount, s.sessionsUntilLong);
         if (!silent) {
           playAlarm(s.alarm);
@@ -196,6 +187,7 @@ export default function App() {
           running: !silent && s.autoStart,
           endsAt: !silent && s.autoStart ? Date.now() + durationMs(next, s.durations) : null,
           remainingMs: durationMs(next, s.durations),
+          startedAt: !silent && s.autoStart ? Date.now() : null,
         });
       } else {
         if (!silent) {
@@ -207,6 +199,7 @@ export default function App() {
           running: !silent && s.autoStart,
           endsAt: !silent && s.autoStart ? Date.now() + durationMs('focus', s.durations) : null,
           remainingMs: durationMs('focus', s.durations),
+          startedAt: !silent && s.autoStart ? Date.now() : null,
         });
       }
       setNow(Date.now());
