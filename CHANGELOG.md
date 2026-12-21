@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] — 2026-12-21
+
+### Changed
+
+- Default UI language is English (previously Dutch). The language dropdown in
+  settings still switches between English and Dutch; the header shortcut button
+  and all UI text follow the selected language.
+
+[1.1.1]: https://github.com/vlaktaks/pomodoro-timer/releases/tag/v1.1.1
+
 ## [1.1.0] — 2026-12-21
 
 ### Added

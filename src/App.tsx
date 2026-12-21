@@ -48,7 +48,7 @@ export default function App() {
   const [focusTaskId, setFocusTaskId] = useState<string | null>(() =>
     loadJSON(KEYS.focusTask, null as string | null),
   );
-  const [lang, setLang] = useState<Lang>(() => loadJSON('pomodoro.lang', 'nl' as Lang));
+  const [lang, setLang] = useState<Lang>(() => loadJSON('pomodoro.lang', 'en' as Lang));
   const [now, setNow] = useState(() => Date.now());
   const [tab, setTab] = useState<Tab>('taken');
   const [helpOpen, setHelpOpen] = useState(false);
