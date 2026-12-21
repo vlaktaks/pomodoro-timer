@@ -14,6 +14,8 @@ export interface Settings {
   ambient: Ambient;
   alarm: AlarmKind;
   autoStart: boolean;
+  christmasEnabled: boolean;
+  christmasTheme: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -25,6 +27,8 @@ export const DEFAULT_SETTINGS: Settings = {
   ambient: 'rain',
   alarm: 'ping',
   autoStart: true,
+  christmasEnabled: false,
+  christmasTheme: false,
 };
 
 export interface Subtask {

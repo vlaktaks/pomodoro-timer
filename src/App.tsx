@@ -14,9 +14,11 @@ import { playAlarm } from './lib/alarm';
 import { notify } from './lib/notify';
 import { FACTS } from './lib/facts';
 import { creditSession } from './lib/credit';
+import { christmasActive } from './lib/theme';
 import { t, type Lang } from './lib/i18n';
 import { LangContext } from './lib/lang';
 import AmbientLayer from './components/AmbientLayer';
+import SnowLayer from './components/SnowLayer';
 import ChallengePanel from './components/ChallengePanel';
 import Music from './components/Music';
 import SettingsPanel from './components/SettingsPanel';
@@ -303,14 +305,16 @@ export default function App() {
   const streak = useMemo(() => computeStreak(history, today), [history, today]);
   const todayCounts = history[today]?.counts ?? { focus: 0, short: 0, long: 0 };
   const tr = (key: Parameters<typeof t>[1]) => t(lang, key);
+  const xmas = christmasActive(settings);
 
   return (
     <LangContext.Provider value={lang}>
-      <div className={`app ${settings.background === 'afbeelding' && bgUrl ? 'bg-image' : ''}`}>
+      <div className={`app ${settings.background === 'afbeelding' && bgUrl ? 'bg-image' : ''} ${xmas ? 'christmas' : ''}`}>
         {settings.background === 'afbeelding' && bgUrl && (
           <div className="bg-layer" style={{ backgroundImage: `url(${bgUrl})` }} aria-hidden="true" />
         )}
         <AmbientLayer kind={settings.ambient} />
+        {xmas && <SnowLayer />}
 
         <header className="topbar">
           <div className="brand">
@@ -329,9 +333,25 @@ export default function App() {
               {tr('streakBest')} {streak.best}
             </span>
           </div>
-          <button className="btn ghost slim" onClick={() => setHelpOpen(true)}>
-            {tr('shortcuts')} ?
-          </button>
+          <div className="topbar-actions">
+            {settings.christmasEnabled && (
+              <button
+                className={`btn ghost slim xmas-btn ${xmas ? 'active' : ''}`}
+                onClick={() => patchSettings({ christmasTheme: !settings.christmasTheme })}
+                aria-pressed={settings.christmasTheme}
+                aria-label={tr('xmasTheme')}
+                title={tr('xmasTheme')}
+              >
+                <svg className="xmas-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <path d="M12 3 L8 10 H16 Z M12 8 L6 16 H18 Z" fill="currentColor" />
+                  <rect x="10.5" y="16" width="3" height="4" fill="currentColor" />
+                </svg>
+              </button>
+            )}
+            <button className="btn ghost slim" onClick={() => setHelpOpen(true)}>
+              {tr('shortcuts')} ?
+            </button>
+          </div>
         </header>
 
         <div className="tab-row" role="tablist">

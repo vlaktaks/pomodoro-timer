@@ -25,6 +25,9 @@
   --muted: #8fa3c2;
   --accent: #3c8b52;
   --alert: #b7113c;
+  --xmas-red: #c0392b;
+  --xmas-green: #2e7d32;
+  --xmas-gold: #d4af37;
   --mono: 'JetBrains Mono', 'Fira Code', ui-monospace, 'Cascadia Mono', 'DejaVu Sans Mono', monospace;
 }
 
@@ -785,6 +788,96 @@ body::before {
   margin: 0.5rem 0 1rem;
 }
 
+/* --- Christmas theme --- */
+.snow {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.snow span {
+  position: absolute;
+  top: -5vh;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #f4f8ff;
+  opacity: 0.75;
+  animation: snow-fall linear infinite;
+}
+
+@keyframes snow-fall {
+  to {
+    top: 105vh;
+    opacity: 0.15;
+  }
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-self: end;
+}
+
+.xmas-btn {
+  color: var(--xmas-green);
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.xmas-btn:hover {
+  color: var(--xmas-red);
+  border-color: var(--xmas-red);
+  box-shadow: 0 0 10px var(--xmas-red);
+  transform: translateY(-2px) scale(1.06);
+}
+
+.xmas-btn.active {
+  color: var(--xmas-red);
+  border-color: var(--xmas-red);
+}
+
+.xmas-icon {
+  display: block;
+}
+
+.app.christmas .logo-icon {
+  color: var(--xmas-red);
+}
+
+.app.christmas .panel::before {
+  border-top-color: var(--xmas-red);
+  border-left-color: var(--xmas-red);
+}
+
+.app.christmas .panel::after {
+  border-bottom-color: var(--xmas-green);
+  border-right-color: var(--xmas-green);
+}
+
+.app.christmas .topbar {
+  position: relative;
+}
+
+.app.christmas .topbar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 6px;
+  background-image:
+    radial-gradient(circle at 5px 3px, var(--xmas-red) 2.5px, transparent 3px),
+    radial-gradient(circle at 17px 3px, var(--xmas-green) 2.5px, transparent 3px),
+    radial-gradient(circle at 29px 3px, var(--xmas-gold) 2.5px, transparent 3px);
+  background-size: 36px 6px;
+  background-repeat: repeat-x;
+}
+
 /* --- Footer --- */
 .footer {
   margin-top: 1rem;
@@ -860,6 +953,12 @@ body::before {
     transition: none;
   }
   .btn {
+    transition: none;
+  }
+  .snow {
+    display: none;
+  }
+  .xmas-btn {
     transition: none;
   }
 }

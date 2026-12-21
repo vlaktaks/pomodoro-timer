@@ -61,6 +61,18 @@ export default function SettingsPanel({
       </div>
 
       <div className="setting-row">
+        <span>{t('settingsChristmas')}</span>
+        <label>
+          <input
+            type="checkbox"
+            checked={settings.christmasEnabled}
+            onChange={(e) => patch({ christmasEnabled: e.target.checked })}
+          />
+          {t('settingsChristmasOn')}
+        </label>
+      </div>
+
+      <div className="setting-row">
         <span>{t('settingsStyle')}</span>
         <div className="seg">
           {(['ring', 'digits'] as TimerStyle[]).map((s) => (
