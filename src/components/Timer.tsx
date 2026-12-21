@@ -27,7 +27,7 @@ export default function Timer({ timer, settings, now, todayCounts, onMode, onTog
   const t = useT();
   const dur = durationMs(timer.mode, settings.durations);
   const rem = remainingMs(timer, now);
-  const progress = dur > 0 ? 1 - rem / dur : 0;
+  const progress = Math.min(1, Math.max(0, dur > 0 ? 1 - rem / dur : 0));
   const color = modeColor(timer.mode, settings.accent);
   const R = 88;
   const C = 2 * Math.PI * R;

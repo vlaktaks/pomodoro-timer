@@ -78,10 +78,4 @@ export const DEFAULT_CHALLENGE: Challenge = {
   completed: false,
 };
 
-export const MODE_LABEL: Record<Mode, string> = {
-  focus: 'Focus',
-  short: 'Korte pauze',
-  long: 'Lange pauze',
-};
-
 export const uid = (): string => crypto.randomUUID();

@@ -66,22 +66,12 @@ export default function App() {
   const tasksRef = useRef(tasks);
   useEffect(() => {
     settingsRef.current = settings;
-  }, [settings]);
-  useEffect(() => {
     timerRef.current = timer;
-  }, [timer]);
-  useEffect(() => {
     historyRef.current = history;
-  }, [history]);
-  useEffect(() => {
     focusTaskRef.current = focusTaskId;
-  }, [focusTaskId]);
-  useEffect(() => {
     langRef.current = lang;
-  }, [lang]);
-  useEffect(() => {
     tasksRef.current = tasks;
-  }, [tasks]);
+  }, [settings, timer, history, focusTaskId, lang, tasks]);
 
   // Persistence.
   useEffect(() => {
@@ -110,6 +100,11 @@ export default function App() {
   useEffect(() => {
     document.documentElement.style.setProperty('--accent', settings.accent);
   }, [settings.accent]);
+
+  // Keep <html lang> in sync with the selected language.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   // Custom background image lives in IndexedDB.
   useEffect(() => {
