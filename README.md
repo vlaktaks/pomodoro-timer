@@ -1,0 +1,68 @@
+# Pomodoro Timer
+
+Fully client-side Pomodoro web app: focus/short/long break timer, task list with
+per-task focus time, daily streaks, daily challenge with a reward fact, local
+music player, statistics, settings and keyboard shortcuts. Everything is stored
+locally in the browser (localStorage + IndexedDB). No backend, no account, no
+analytics, no external APIs or CDN tools.
+
+## Run
+
+```bash
+cd pomodoro-timer
+npm install
+npm run dev
+```
+
+Open the printed URL (default http://localhost:5173). One install command is
+enough; the app is idempotent and safe to rerun.
+
+## Verify
+
+```bash
+npm run test    # Vitest: timer deadline logic, streak, per-task rollup
+npm run build   # TypeScript check + production bundle
+npm run preview # serve the built bundle
+```
+
+Manual checks:
+
+- Start a focus session, reload the page: the timer resumes on its wall-clock
+  deadline and keeps running in background tabs.
+- Let a session finish while the tab is closed, then reopen: the focused time
+  is still credited to today.
+- "Focussen op deze taak": the focused-time chip on that task grows when a
+  focus session ends.
+- Streak in the header updates after the first focused session of the day.
+- Alarm fires at session end (settings > alarm sound, with a preview button).
+
+## Install as PWA
+
+In Chromium/Edge, open the app via `npm run dev` or `npm run preview` and use
+the browser's install button (address bar icon). The service worker caches the
+app shell, so it keeps working offline after the first load.
+
+## Keyboard shortcuts
+
+| Key | Action |
+|-----|--------|
+| Space | Start / pause |
+| 1 / 2 / 3 | Focus / short break / long break mode |
+| ? | Help overlay |
+| Esc | Close overlays |
+
+## Data
+
+- localStorage: settings, timer state, tasks, daily history, challenge, track metadata.
+- IndexedDB: audio blobs and the custom background image.
+- Settings > "Exporteer alle data (JSON)" downloads everything except media blobs.
+- Settings > "Reset tellers van vandaag" clears today's counters (asks for confirmation).
+
+## Rollback
+
+```bash
+rm -rf pomodoro-timer   # removes the app and its local data references in the repo
+```
+
+Browser data lives in the site's own storage; clearing site data in the browser
+removes tasks, history and streaks. There is no remote state to restore.
