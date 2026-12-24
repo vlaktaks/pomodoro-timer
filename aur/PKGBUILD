@@ -8,7 +8,7 @@
 # pkgver + sha256sums here (and in .SRCINFO) and resubmit to AUR. Do not bump
 # the version or resubmit without explicit user instruction.
 
-pkgname=pomodoro-timer
+pkgname=pomodoro-timer-web
 pkgver=0.1.2
 pkgrel=1
 pkgdesc="Fully client-side Pomodoro web app: focus/break timer, tasks, streaks, daily challenge, music player, statistics, settings and shortcuts"
@@ -17,17 +17,17 @@ license=('MIT')
 arch=('any')
 makedepends=('nodejs' 'npm')
 depends=('python')
-source=("https://github.com/vlaktaks/pomodoro-timer/archive/refs/tags/v${pkgver}.tar.gz")
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/vlaktaks/pomodoro-timer/archive/refs/tags/v${pkgver}.tar.gz")
 sha256sums=('3a0ae57d918db9117a92c8dcfc4204c9ac1f0794310c3f41aad298677ea5d9a4')
 
 build() {
-  cd "${srcdir}/${pkgname}-${pkgver}"
+  cd "${srcdir}/pomodoro-timer-${pkgver}"
   npm ci
   npm run build
 }
 
 package() {
-  cd "${srcdir}/${pkgname}-${pkgver}"
+  cd "${srcdir}/pomodoro-timer-${pkgver}"
 
   # Built static app.
   install -d "${pkgdir}/usr/share/${pkgname}"
@@ -44,11 +44,11 @@ Type=Application
 Name=Pomodoro Timer
 GenericName=Pomodoro Timer
 Comment=Client-side Pomodoro timer with tasks, streaks and statistics
-Exec=/usr/bin/pomodoro-timer
-Icon=pomodoro-timer
+Exec=/usr/bin/pomodoro-timer-web
+Icon=pomodoro-timer-web
 Terminal=false
 Categories=Utility;
-StartupWMClass=pomodoro-timer
+StartupWMClass=pomodoro-timer-web
 DESKTOP
 
   # Launcher: serve the built app locally and open it app-style (chrome-less).
@@ -57,9 +57,9 @@ DESKTOP
 #!/usr/bin/env bash
 # Serve the built app on localhost and open it in app (chrome-less) mode.
 set -euo pipefail
-APP_DIR="/usr/share/pomodoro-timer"
+APP_DIR="/usr/share/pomodoro-timer-web"
 PORT="${POMODORO_PORT:-4173}"
-URL="http://localhost:${PORT}/"
+URL="http://127.0.0.1:${PORT}/"
 
 # Start a local static server if it is not already running.
 if ! curl -sf -o /dev/null "${URL}"; then

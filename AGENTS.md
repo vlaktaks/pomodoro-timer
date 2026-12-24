@@ -72,12 +72,12 @@ must be green before committing.
 
 ## AUR package
 
-- `aur/PKGBUILD` + `aur/.SRCINFO` define the AUR package `pomodoro-timer`.
+- `aur/PKGBUILD` + `aur/.SRCINFO` define the AUR package `pomodoro-timer-web` (name is distinct; `pomodoro-timer` on AUR belongs to a different project).
 - The package builds the app from source (npm ci + build) and installs it
   app-style: a desktop entry plus a launcher that serves the built app locally
   and opens it chrome-less. The app also supports PWA install in the browser.
 - AUR updates mirror the Pages release flow: on each release, bump `pkgver` +
-  `sha256sums` in the PKGBUILD and `.SRCINFO` and resubmit to AUR. Never bump the
+  `sha256sums` in the PKGBUILD and `.SRCINFO` and resubmit to AUR (repo: `ssh://aur@aur.archlinux.org/pomodoro-timer-web.git`). Never bump the
   version or resubmit to AUR without explicit user instruction.
 
 ## Language conventions

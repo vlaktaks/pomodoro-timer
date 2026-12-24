@@ -28,18 +28,23 @@ enough; the app is idempotent and safe to rerun.
 
 ### Install via AUR
 
-On Arch Linux, install the `pomodoro-timer` package from the AUR so it launches
+On Arch Linux, install the `pomodoro-timer-web` package from the AUR so it launches
 app-style from your app menu:
 
 ```bash
 # with an AUR helper (yay / paru):
-yay -S pomodoro-timer
+yay -S pomodoro-timer-web
 
 # or manually:
-git clone https://aur.archlinux.org/pomodoro-timer.git
-cd pomodoro-timer
+git clone ssh://aur@aur.archlinux.org/pomodoro-timer-web.git
+cd pomodoro-timer-web
 makepkg -si
 ```
+
+> [!NOTE]
+> The AUR package name is `pomodoro-timer-web` (a distinct name — the unscoped
+> `pomodoro-timer` AUR package is a different, Electron-based project by another
+> author).
 
 The package builds the app and installs a desktop entry plus a launcher that
 serves the built app locally and opens it chrome-less, so it works like a native
