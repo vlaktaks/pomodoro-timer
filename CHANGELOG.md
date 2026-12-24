@@ -9,10 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Versienummer zichtbaar in de app-footer (`v0.1.3`).
-- `pomodoro-timer-web --version` (ook `-v` / `version`) toont het versienummer.
-- AUR-pakket `pomodoro-timer-web` (Arch Linux): installeert de app app-style
-  (desktop-entry, chrome-loze launcher), PWA-compatibel.
+- Version number shown in the app footer (`v0.1.3`).
+- `pomodoro-timer-web --version` (also `-v` / `version`) prints the version in the terminal.
+- AUR package `pomodoro-timer-web` (Arch Linux): installs the app app-style
+  (desktop entry, chrome-less launcher), PWA-compatible; updates follow releases.
 
 [0.1.3]: https://github.com/vlaktaks/pomodoro-timer/releases/tag/v0.1.3
 
