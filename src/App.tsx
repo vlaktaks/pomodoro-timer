@@ -436,6 +436,7 @@ export default function App() {
             </svg>
             <span>{tr('footerGithub')}</span>
           </a>
+          <span className="app-version" title="Versie">v{__APP_VERSION__}</span>
         </footer>
 
         <Shortcuts open={helpOpen} onClose={() => setHelpOpen(false)} />
