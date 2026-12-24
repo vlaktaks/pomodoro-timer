@@ -36,6 +36,23 @@ npm run preview  # serve dist
 `npm run build` must pass (strict TypeScript, `noUnusedLocals`) and `npm run test`
 must be green before committing.
 
+## Release and GitHub Pages
+
+- Merges to `main` run CI (test + build) only; they never deploy to GitHub Pages.
+- GitHub Pages is deployed exclusively from published releases: the
+  `release: published` event in `.github/workflows/ci.yml` builds the tagged
+  commit and deploys it. The live site therefore always matches the latest
+  released version, and online users only see changes after a release.
+- Release procedure (do this deliberately, at a chosen time — never as part of
+  ordinary merges):
+  1. Merge the desired changes to `main` and keep CI green.
+  2. Bump the version in `package.json` and add a `CHANGELOG.md` entry
+     (Keep a Changelog format).
+  3. Commit (`chore: release v<x.y.z>`), tag `v<x.y.z>`, push the tag.
+  4. Publish the release (`gh release create v<x.y.z>`); this triggers the
+     Pages deploy.
+- Never bump versions or create releases without explicit user instruction.
+
 ## Language conventions
 
 - UI text: Dutch.

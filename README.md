@@ -36,6 +36,16 @@ Manual checks:
 - Streak in the header updates after the first focused session of the day.
 - Alarm fires at session end (settings > alarm sound, with a preview button).
 
+## Release & GitHub Pages
+
+- Every merge to `main` runs CI (tests + build) but does not change the live site.
+- The live site (GitHub Pages) updates only when a release is published: the
+  release workflow builds the tagged version and deploys it, so users always see
+  the latest released version.
+- To release: bump the version in `package.json`, add a CHANGELOG entry, commit,
+  tag `v<version>`, push the tag, then publish the release
+  (`gh release create v<version>`). That publish is what updates the site.
+
 ## Install as PWA
 
 In Chromium/Edge, open the app via `npm run dev` or `npm run preview` and use
