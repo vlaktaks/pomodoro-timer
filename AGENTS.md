@@ -62,6 +62,14 @@ must be green before committing.
 - The ruleset targets `refs/heads/main` only, so feature and dependabot branches are
   not affected. No approving-review count is enforced (PR existence is the gate).
 
+## Community files
+
+- `CODE_OF_CONDUCT.md`: The FOSS Code of Conduct (Derek Taylor), adopted for this
+  project.
+- `CONTRIBUTING.md`: contribution rules. Bug fixes and design changes are welcome;
+  the current design should be preserved (incremental tweaks, no redesign). AI
+  assistance is allowed but a pull request is mandatory for every contribution.
+
 ## Language conventions
 
 - UI text: Dutch.
