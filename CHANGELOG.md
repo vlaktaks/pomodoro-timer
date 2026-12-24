@@ -5,13 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.1] — 2026-12-24
+
+### Added
+
+- `CODE_OF_CONDUCT.md`: The FOSS Code of Conduct (Derek Taylor), adopted for this
+  project.
+- `CONTRIBUTING.md`: contribution rules — bug fixes and design changes welcome, the
+  current design is preserved (incremental tweaks, no redesign), AI assistance is
+  allowed but a pull request is mandatory.
+- `main` branch protection via a repository ruleset: changes must be submitted via
+  a pull request; the owner can bypass and merge directly.
 
 ### Changed
 
 - GitHub Pages now deploys only from published releases instead of every push to
-  `main`. Merges to `main` run CI (test + build) without touching the live site,
-  so online users only see changes after a version bump and release.
+  `main`; merges to `main` run CI (test + build) without touching the live site.
+- README restyled (badge row, section anchors, Tip callouts); all content kept.
+
+[1.0.1]: https://github.com/vlaktaks/pomodoro-timer/releases/tag/v1.0.1
 
 ## [0.1.0] — 2026-12-21
 
