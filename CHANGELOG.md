@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Music player: three bundled relaxing background tracks ("Morning", "Evening"
   and "Dreamer" by Kevin MacLeod, CC BY 4.0) are playable out of the box;
   adding your own mp3/ogg files remains supported.
+- Christmas theme: every content panel now gets a garland with hanging baubles
+  when the Christmas theme is active.
 
 ## [0.1.3] — 2026-12-24
 

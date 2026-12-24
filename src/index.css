@@ -859,6 +859,32 @@ body::before {
   border-right-color: var(--xmas-green);
 }
 
+/* Every content panel gets a garland and hanging baubles in Christmas mode. */
+.app.christmas .panel {
+  padding-top: 1.75rem;
+  background-image:
+    radial-gradient(circle at 9% 9px, var(--xmas-red) 3.5px, transparent 4.5px),
+    radial-gradient(circle at 25% 13px, var(--xmas-gold) 3.5px, transparent 4.5px),
+    radial-gradient(circle at 42% 9px, var(--xmas-green) 3.5px, transparent 4.5px),
+    radial-gradient(circle at 58% 13px, var(--xmas-red) 3.5px, transparent 4.5px),
+    radial-gradient(circle at 75% 9px, var(--xmas-gold) 3.5px, transparent 4.5px),
+    radial-gradient(circle at 91% 13px, var(--xmas-green) 3.5px, transparent 4.5px),
+    radial-gradient(ellipse 18px 9px at 50% 0, transparent 84%, var(--xmas-green) 88%, transparent 94%),
+    linear-gradient(var(--xmas-gold), var(--xmas-gold));
+  background-size:
+    auto, auto, auto, auto, auto, auto,
+    36px 12px,
+    100% 1px;
+  background-position:
+    0 0, 0 0, 0 0, 0 0, 0 0, 0 0,
+    0 0,
+    0 2px;
+  background-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat,
+    repeat-x,
+    no-repeat;
+}
+
 .app.christmas .topbar {
   position: relative;
 }
