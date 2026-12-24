@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.3] — 2026-12-24
+
+### Added
+
+- Versienummer zichtbaar in de app-footer (`v0.1.3`).
+- `pomodoro-timer-web --version` (ook `-v` / `version`) toont het versienummer.
+- AUR-pakket `pomodoro-timer-web` (Arch Linux): installeert de app app-style
+  (desktop-entry, chrome-loze launcher), PWA-compatibel.
+
+[0.1.3]: https://github.com/vlaktaks/pomodoro-timer/releases/tag/v0.1.3
+
 ## [0.1.2] — 2026-12-24
 
 ### Added
