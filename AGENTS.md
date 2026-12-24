@@ -50,8 +50,22 @@ must be green before committing.
      (Keep a Changelog format).
   3. Commit (`chore: release v<x.y.z>`), tag `v<x.y.z>`, push the tag.
   4. Publish the release (`gh release create v<x.y.z>`); this triggers the
-     Pages deploy.
+     Pages deploy. Release notes are in English and include what's new
+     ("What's new in v<x.y.z>").
+  5. Update and push the AUR package (see "AUR package" below).
 - Never bump versions or create releases without explicit user instruction.
+- When the user asks for a bump, run the full release flow directly without
+  asking routine confirmation questions.
+
+### Versioning
+
+Semantic versioning with the major digit pinned at `0` until the user says the
+app is at 100% of its real version:
+
+- Bug fix: bump the patch digit (`0.y.z` → `0.y.z+1`).
+- Heavy design changes or other large changes: bump the minor digit
+  (`0.y.z` → `0.y+1.0`).
+- Never bump the major digit (`0`) for now.
 
 ## Branch protection
 
@@ -76,9 +90,14 @@ must be green before committing.
 - The package builds the app from source (npm ci + build) and installs it
   app-style: a desktop entry plus a launcher that serves the built app locally
   and opens it chrome-less. The app also supports PWA install in the browser.
-- AUR updates mirror the Pages release flow: on each release, bump `pkgver` +
-  `sha256sums` in the PKGBUILD and `.SRCINFO` and resubmit to AUR (repo: `ssh://aur@aur.archlinux.org/pomodoro-timer-web.git`). Never bump the
-  version or resubmit to AUR without explicit user instruction.
+- AUR updates mirror the Pages release flow: on each release (including when
+  the user asks for a bump), bump `pkgver` + `sha256sums` in the PKGBUILD and
+  `.SRCINFO` and push to the AUR repo
+  (`ssh://aur@aur.archlinux.org/pomodoro-timer-web.git`) using the dedicated
+  key `~/.ssh/pomodoro-timer-aur` — do this directly as part of the release.
+  Verify with the AUR RPC (`Version` = `x.y.z-1`) and `yay -Qua`.
+- Never bump the version or resubmit to AUR except as part of an explicit user
+  request to bump/release.
 
 ## Language conventions
 
