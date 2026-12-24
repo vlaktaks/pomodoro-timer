@@ -1,6 +1,6 @@
 // Offline-first service worker: network-first for navigations (so deploys reach
 // installed PWAs), cache-first for hashed assets, offline fallback to the shell.
-const CACHE = 'pomodoro-v1';
+const CACHE = 'pomodoro-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(['./'])));

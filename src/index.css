@@ -38,6 +38,8 @@
 html,
 body {
   margin: 0;
+  max-width: 100%;
+  overflow-x: hidden;
   background: var(--bg);
   color: var(--text);
   font-family: var(--mono);
@@ -205,11 +207,35 @@ body::before {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  min-width: 0;
 }
 
 @media (max-width: 860px) {
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+  .brand {
+    min-width: 0;
+  }
+  .topbar h1 {
+    font-size: 1.2rem;
+  }
+  .streak {
+    order: 3;
+    flex: 1 0 100%;
+    justify-self: auto;
+  }
+  .topbar-actions {
+    margin-left: auto;
   }
 }
 
@@ -457,6 +483,15 @@ body::before {
   margin: 0.5rem 0;
 }
 
+.num-row .input {
+  flex: 0 0 auto;
+  width: 5rem;
+}
+
+.setting-row input[type='number'].input.slim {
+  width: 5rem;
+}
+
 .challenge-progress {
   border: 1px solid var(--line);
   height: 14px;
@@ -609,6 +644,7 @@ body::before {
 
 .track-name {
   flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -618,6 +654,7 @@ body::before {
   display: flex;
   gap: 0.5rem;
   align-items: center;
+  flex-wrap: wrap;
   margin-top: 0.5rem;
 }
 
@@ -719,6 +756,7 @@ body::before {
 
 .danger-zone {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 1rem;
 }
@@ -726,6 +764,7 @@ body::before {
 /* --- Tabs (right-aligned row under the header, below the shortcuts button) --- */
 .tab-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   justify-content: flex-end;
   margin-bottom: 0.75rem;

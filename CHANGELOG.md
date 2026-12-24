@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- PWA icons: PNG app icons (192x192, 512x512) and an Apple touch icon
+  (180x180) so the installed app shows an icon on Android and iOS home screens.
+
+### Fixed
+
+- Mobile layout: the app no longer scrolls horizontally in the installed PWA;
+  settings number inputs no longer widen the grid, and controls/header wrap on
+  narrow screens.
+
 ## [0.2.0] — 2026-12-24
 
 ### Added
