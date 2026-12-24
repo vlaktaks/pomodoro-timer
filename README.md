@@ -26,6 +26,27 @@ enough; the app is idempotent and safe to rerun.
 > The app keeps working offline after the first load: the hand-rolled service
 > worker caches the app shell, so it is installable as a PWA.
 
+### Install via AUR
+
+On Arch Linux, install the `pomodoro-timer` package from the AUR so it launches
+app-style from your app menu:
+
+```bash
+# with an AUR helper (yay / paru):
+yay -S pomodoro-timer
+
+# or manually:
+git clone https://aur.archlinux.org/pomodoro-timer.git
+cd pomodoro-timer
+makepkg -si
+```
+
+The package builds the app and installs a desktop entry plus a launcher that
+serves the built app locally and opens it chrome-less, so it works like a native
+app on your computer. The app also supports PWA install in the browser. Updates
+follow releases: when a new version is published, the PKGBUILD version is bumped
+and resubmitted to AUR (see AGENTS.md).
+
 ### Verify
 
 ```bash

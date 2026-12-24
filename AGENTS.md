@@ -70,6 +70,16 @@ must be green before committing.
   the current design should be preserved (incremental tweaks, no redesign). AI
   assistance is allowed but a pull request is mandatory for every contribution.
 
+## AUR package
+
+- `aur/PKGBUILD` + `aur/.SRCINFO` define the AUR package `pomodoro-timer`.
+- The package builds the app from source (npm ci + build) and installs it
+  app-style: a desktop entry plus a launcher that serves the built app locally
+  and opens it chrome-less. The app also supports PWA install in the browser.
+- AUR updates mirror the Pages release flow: on each release, bump `pkgver` +
+  `sha256sums` in the PKGBUILD and `.SRCINFO` and resubmit to AUR. Never bump the
+  version or resubmit to AUR without explicit user instruction.
+
 ## Language conventions
 
 - UI text: Dutch.
