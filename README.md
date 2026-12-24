@@ -46,6 +46,11 @@ Manual checks:
   tag `v<version>`, push the tag, then publish the release
   (`gh release create v<version>`). That publish is what updates the site.
 
+## Contributing
+
+- `main` is protected: changes must come through a pull request. The repository
+  owner can merge directly; everyone else opens a PR for review.
+
 ## Install as PWA
 
 In Chromium/Edge, open the app via `npm run dev` or `npm run preview` and use

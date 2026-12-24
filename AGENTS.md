@@ -53,6 +53,15 @@ must be green before committing.
      Pages deploy.
 - Never bump versions or create releases without explicit user instruction.
 
+## Branch protection
+
+- `main` is protected by a repository ruleset: all changes must be submitted via a
+  pull request. Direct pushes to `main` are rejected for everyone except the owner
+  (`vlaktaks`), a bypass actor who can push/merge directly (e.g. via an AI agent).
+- Contributors and other collaborators must open a PR; the owner reviews and merges.
+- The ruleset targets `refs/heads/main` only, so feature and dependabot branches are
+  not affected. No approving-review count is enforced (PR existence is the gate).
+
 ## Language conventions
 
 - UI text: Dutch.
