@@ -9,7 +9,7 @@
 # the version or resubmit without explicit user instruction.
 
 pkgname=pomodoro-timer-web
-pkgver=0.2.0
+pkgver=0.2.1
 pkgrel=1
 pkgdesc="Fully client-side Pomodoro web app: focus/break timer, tasks, streaks, daily challenge, music player, statistics, settings and shortcuts"
 url="https://github.com/vlaktaks/pomodoro-timer"
@@ -60,7 +60,7 @@ set -euo pipefail
 APP_DIR="/usr/share/pomodoro-timer-web"
 PORT="${POMODORO_PORT:-4173}"
 URL="http://127.0.0.1:${PORT}/"
-VERSION="0.2.0"
+VERSION="0.2.1"
 
 if [[ "${1:-}" == "--version" || "${1:-}" == "-v" || "${1:-}" == "version" ]]; then
   echo "pomodoro-timer-web ${VERSION}"
