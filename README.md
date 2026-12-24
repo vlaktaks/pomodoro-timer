@@ -113,6 +113,13 @@ This project follows [The FOSS Code of Conduct](CODE_OF_CONDUCT.md).
 - Settings > "Exporteer alle data (JSON)" downloads everything except media blobs.
 - Settings > "Reset tellers van vandaag" clears today's counters (asks for confirmation).
 
+### Music
+
+Three relaxing background tracks are bundled under `public/music/` — "Morning",
+"Evening" and "Dreamer" by Kevin MacLeod (incompetech.com), licensed under
+CC BY 4.0 and credited in the app. Your own mp3/ogg files can still be added in
+the Music panel; they stay in your browser (IndexedDB) and are never uploaded.
+
 ### Fonts
 
 JetBrains Mono (400/700, latin subset) is vendored under `src/fonts/` from Google

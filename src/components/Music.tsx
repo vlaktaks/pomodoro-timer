@@ -6,7 +6,15 @@ import { useT } from '../lib/lang';
 interface TrackMeta {
   id: string;
   name: string;
+  url?: string; // built-in track served from public/music; user tracks use IndexedDB blobs
 }
+
+// Bundled relaxing tracks (Kevin MacLeod, CC BY 4.0 — credited in the panel).
+const BUILTIN_TRACKS: TrackMeta[] = [
+  { id: 'builtin-morning', name: 'Morning', url: './music/Morning.mp3' },
+  { id: 'builtin-evening', name: 'Evening', url: './music/Evening.mp3' },
+  { id: 'builtin-dreamer', name: 'Dreamer', url: './music/Dreamer.mp3' },
+];
 
 export default function Music() {
   const t = useT();
@@ -31,14 +39,23 @@ export default function Music() {
     };
   }, []);
 
+  const allTracks = [...BUILTIN_TRACKS, ...tracks];
+
   const loadTrack = async (index: number) => {
-    const track = tracks[index];
+    const track = allTracks[index];
     if (!track || !audioRef.current) return;
-    const blob = await getFile(track.id);
-    if (!blob) return;
-    if (urlRef.current) URL.revokeObjectURL(urlRef.current);
-    urlRef.current = URL.createObjectURL(blob);
-    audioRef.current.src = urlRef.current;
+    if (urlRef.current) {
+      URL.revokeObjectURL(urlRef.current);
+      urlRef.current = null;
+    }
+    if (track.url) {
+      audioRef.current.src = track.url;
+    } else {
+      const blob = await getFile(track.id);
+      if (!blob) return;
+      urlRef.current = URL.createObjectURL(blob);
+      audioRef.current.src = urlRef.current;
+    }
     void audioRef.current.play();
     setCurrent(index);
   };
@@ -48,7 +65,7 @@ export default function Music() {
     if (!audio) return;
     if (playing) audio.pause();
     else if (current >= 0) void audio.play();
-    else if (tracks.length > 0) void loadTrack(0);
+    else void loadTrack(0);
   };
 
   const addFiles = async (files: FileList) => {
@@ -62,13 +79,15 @@ export default function Music() {
   };
 
   const remove = async (index: number) => {
-    const track = tracks[index];
+    const userIdx = index - BUILTIN_TRACKS.length;
+    const track = tracks[userIdx];
+    if (!track) return;
     await deleteFile(track.id);
     if (index === current) {
       audioRef.current?.pause();
       setCurrent(-1);
     }
-    setTracks((prev) => prev.filter((_, i) => i !== index));
+    setTracks((prev) => prev.filter((_, i) => i !== userIdx));
   };
 
   return (
@@ -85,27 +104,25 @@ export default function Music() {
         }}
         aria-label={t('musicAdd')}
       />
-      {tracks.length === 0 && <p className="empty">{t('musicEmpty')}</p>}
       <ul className="track-list">
-        {tracks.map((track, i) => (
+        {allTracks.map((track, i) => (
           <li key={track.id} className={i === current ? 'track active' : 'track'}>
             <button className="btn ghost slim" onClick={() => void loadTrack(i)} aria-label={track.name}>
               {i === current && playing ? '◆' : '▶'}
             </button>
             <span className="track-name">{track.name}</span>
-            <button className="btn ghost danger tiny" onClick={() => void remove(i)} aria-label={`${track.name} ×`}>
-              ×
-            </button>
+            {i >= BUILTIN_TRACKS.length && (
+              <button className="btn ghost danger tiny" onClick={() => void remove(i)} aria-label={`${track.name} ×`}>
+                ×
+              </button>
+            )}
           </li>
         ))}
       </ul>
+      <p className="hint">{t('musicCredit')}</p>
       <div className="music-controls">
         <button className="btn" onClick={toggle}>{playing ? t('musicPause') : t('musicPlay')}</button>
-        <button
-          className="btn"
-          onClick={() => tracks.length > 0 && void loadTrack((current + 1) % tracks.length)}
-          disabled={tracks.length === 0}
-        >
+        <button className="btn" onClick={() => void loadTrack((current + 1) % allTracks.length)}>
           {t('musicNext')}
         </button>
         <input
@@ -122,7 +139,7 @@ export default function Music() {
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEnded={() => {
-          if (current < tracks.length - 1) void loadTrack(current + 1);
+          if (current < allTracks.length - 1) void loadTrack(current + 1);
           else setPlaying(false);
         }}
       />
