@@ -6,6 +6,7 @@ export const KEYS = {
   challenge: 'pomodoro.challenge',
   focusTask: 'pomodoro.focusTask',
   tracks: 'pomodoro.tracks',
+  lang: 'pomodoro.lang',
 } as const;
 
 export const BG_IMAGE_ID = 'bg-image';
@@ -64,6 +65,19 @@ export async function deleteFile(id: string): Promise<void> {
   await new Promise<void>((resolve, reject) => {
     const tx = d.transaction('files', 'readwrite');
     tx.objectStore('files').delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+/** Atomically replace every stored media blob (used by explicit backup import). */
+export async function replaceFiles(entries: [string, Blob][]): Promise<void> {
+  const d = await db();
+  await new Promise<void>((resolve, reject) => {
+    const tx = d.transaction('files', 'readwrite');
+    const store = tx.objectStore('files');
+    store.clear();
+    for (const [id, blob] of entries) store.put(blob, id);
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });

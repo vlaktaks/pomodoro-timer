@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { invoke, isTauri } from '@tauri-apps/api/core';
 import type { Challenge, DayRecord, Mode, Settings, Task, TimerState } from './types';
 import { DEFAULT_CHALLENGE, DEFAULT_SETTINGS } from './types';
 import { KEYS, BG_IMAGE_ID, getFile, loadJSON, putFile, saveJSON } from './lib/storage';
@@ -12,6 +13,7 @@ import {
 } from './lib/timer';
 import { playAlarm } from './lib/alarm';
 import { notify } from './lib/notify';
+import { applyBackup, buildBackup, parseBackup, type StoredTrack } from './lib/backup';
 import { FACTS } from './lib/facts';
 import { creditSession } from './lib/credit';
 import { christmasActive } from './lib/theme';
@@ -52,7 +54,7 @@ export default function App() {
   const [focusTaskId, setFocusTaskId] = useState<string | null>(() =>
     loadJSON(KEYS.focusTask, null as string | null),
   );
-  const [lang, setLang] = useState<Lang>(() => loadJSON('pomodoro.lang', 'en' as Lang));
+  const [lang, setLang] = useState<Lang>(() => loadJSON(KEYS.lang, 'en' as Lang));
   const [now, setNow] = useState(() => Date.now());
   const [tab, setTab] = useState<Tab>('taken');
   const [helpOpen, setHelpOpen] = useState(false);
@@ -95,7 +97,7 @@ export default function App() {
     saveJSON(KEYS.focusTask, focusTaskId);
   }, [focusTaskId]);
   useEffect(() => {
-    saveJSON('pomodoro.lang', lang);
+    saveJSON(KEYS.lang, lang);
   }, [lang]);
 
   // Accent color drives the whole theme.
@@ -163,11 +165,16 @@ export default function App() {
     setTimer((prev) => ({ ...prev, running: false, endsAt: null, remainingMs: dur, startedAt: null }));
   }, []);
 
-  // Credit a finished session and move to the next mode.
+  // Credit a finished session and move to the next mode. The guard makes
+  // boot + tick + suspend paths credit a given deadline at most once.
+  const finishedRef = useRef<string | null>(null);
   const finishSession = useCallback(
     (silent: boolean) => {
       const s = settingsRef.current;
       const tState = timerRef.current;
+      const sessionKey = `${tState.mode}:${tState.startedAt ?? ''}:${tState.endsAt ?? ''}`;
+      if (finishedRef.current === sessionKey) return;
+      finishedRef.current = sessionKey;
       const mode = tState.mode;
       const seconds = Math.round(durationMs(mode, s.durations) / 1000);
       // Credit lands on the day the session started, not the day it finished.
@@ -263,22 +270,49 @@ export default function App() {
     }
   };
 
-  const exportData = () => {
-    const payload = {
-      exportedAt: new Date().toISOString(),
-      settings,
-      tasks,
-      history,
-      challenge,
-      tracks: loadJSON(KEYS.tracks, [] as unknown[]),
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'pomodoro-export.json';
-    a.click();
-    URL.revokeObjectURL(url);
+  const exportData = async () => {
+    const tracks = loadJSON<StoredTrack[]>(KEYS.tracks, []);
+    try {
+      const json = await buildBackup(
+        { settings, timer, tasks, history, challenge, focusTaskId, lang, tracks },
+        __APP_VERSION__,
+      );
+      if (isTauri()) {
+        await invoke<string>('save_export', { json });
+        return;
+      }
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'pomodoro-export.json';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      alert(t(langRef.current, 'exportError'));
+    }
+  };
+
+  const importData = async (file: File) => {
+    try {
+      const backup = parseBackup(await file.text());
+      if (!confirm(t(langRef.current, 'importConfirm'))) return;
+      await applyBackup(backup);
+      window.location.reload();
+    } catch {
+      alert(t(langRef.current, 'importError'));
+    }
+  };
+
+  const openGithub = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (!isTauri()) return;
+    e.preventDefault();
+    void import('@tauri-apps/plugin-opener')
+      .then(({ openUrl }) => openUrl(GITHUB_URL))
+      .catch(() => {});
   };
 
   // Keyboard shortcuts.
@@ -411,7 +445,8 @@ export default function App() {
                 settings={settings}
                 patch={patchSettings}
                 onResetToday={resetToday}
-                onExport={exportData}
+                onExport={() => void exportData()}
+                onImport={(f) => void importData(f)}
                 bgUrl={bgUrl}
                 onUploadBg={(f) => void uploadBg(f)}
                 lang={lang}
@@ -427,6 +462,7 @@ export default function App() {
             href={GITHUB_URL}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={openGithub}
           >
             <svg className="gh-icon" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
               <path

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Ambient, AlarmKind, Mode, Settings, TimerStyle } from '../types';
 import { playAlarm } from '../lib/alarm';
 import { useT } from '../lib/lang';
@@ -9,6 +9,7 @@ interface Props {
   patch: (changes: Partial<Settings>) => void;
   onResetToday: () => void;
   onExport: () => void;
+  onImport: (file: File) => void;
   bgUrl: string | null;
   onUploadBg: (file: File) => void;
   lang: Lang;
@@ -22,6 +23,7 @@ export default function SettingsPanel({
   patch,
   onResetToday,
   onExport,
+  onImport,
   bgUrl,
   onUploadBg,
   lang,
@@ -29,6 +31,7 @@ export default function SettingsPanel({
 }: Props) {
   const t = useT();
   const [minutes, setMinutes] = useState({ focus: 0, short: 0, long: 0 });
+  const importRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setMinutes({
@@ -224,6 +227,18 @@ export default function SettingsPanel({
       <div className="setting-row danger-zone">
         <button className="btn danger" onClick={onResetToday}>{t('settingsResetToday')}</button>
         <button className="btn" onClick={onExport}>{t('settingsExport')}</button>
+        <button className="btn" onClick={() => importRef.current?.click()}>{t('settingsImport')}</button>
+        <input
+          ref={importRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(e) => {
+            if (e.target.files?.[0]) onImport(e.target.files[0]);
+            e.target.value = '';
+          }}
+          aria-label={t('settingsImport')}
+        />
       </div>
     </section>
   );
