@@ -5,6 +5,48 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Native standalone desktop application built with Tauri 2 under `src-tauri/`
+  (identifier `io.github.vlaktaks.pomodoro`), using the same React/Vite
+  frontend as the web/PWA build. The production binary embeds the frontend and
+  needs no browser, Python server, localhost port or internet connection.
+- Desktop integration: application entry and icons, matching Wayland/Hyprland
+  app ID, single-instance focus, native timer-end notifications, and opening
+  the GitHub link in the system browser instead of the webview.
+- Full JSON backup/import: export now also contains timer state, focused task,
+  language and media blobs (imported music and background image); importing is
+  validated, confirmed by the user, updates media atomically and reloads.
+  Legacy media-less exports are still accepted. In the desktop app export is
+  written to Downloads without overwriting existing files.
+- Tests for backup parsing and base64 media round-tripping; Rust CLI
+  `--version` reporting preserved as `pomodoro-timer-web <version>`.
+
+### Changed
+
+- AUR package now builds the native Tauri binary from source
+  (`x86_64`/`aarch64`) and installs `/usr/bin/pomodoro-timer-web`, PNG icons in
+  `hicolor` and an `io.github.vlaktaks.pomodoro.desktop` entry in place of the
+  Python/browser launcher. Release metadata (`pkgver`, `pkgrel`, source URL and
+  checksum) is unchanged until a release is published.
+- CI additionally builds and checks the desktop target on Linux; GitHub Pages
+  continues to deploy only from published releases.
+- README/AGENTS/CONTRIBUTING document desktop build requirements, security and
+  privacy boundaries, data locations, migration limits, and the release/AUR
+  procedure.
+
+### Fixed
+
+- Expired timer sessions are credited at most once across boot, tick and
+  resume paths (`App.tsx` credit guard).
+- Desktop music playback works around WebKitGTK's rejection of custom URI
+  schemes by loading bundled tracks through local blob URLs and preserving
+  audio MIME types for IndexedDB blobs.
+- Desktop backup export uses a native fixed-name Downloads write because
+  WebKitGTK blob downloads were not delivered.
+
 ## [0.2.1] — 2026-12-24
 
 ### Added

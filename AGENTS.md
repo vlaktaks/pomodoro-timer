@@ -4,60 +4,95 @@ Instructions for AI agents working in this repository.
 
 ## What this project is
 
-A fully client-side Pomodoro web app: focus/short/long break timer, task list with
+A fully client-side Pomodoro app: focus/short/long break timer, task list with
 per-task focus time, daily streaks, daily challenge, local music player, statistics,
 settings and keyboard shortcuts. No backend, no account, no analytics, no external
-APIs, no CDN tools. Everything is stored locally in the browser.
+APIs, no CDN tools. One shared React + TypeScript + Vite frontend ships as:
+
+- the existing web app / PWA on GitHub Pages (`dist/`, hand-rolled manifest and
+  service worker), and
+- a standalone Tauri 2 desktop application on Linux (`src-tauri/`), which embeds
+  `dist/` and stores data in its own WebKitGTK app data directory.
 
 ## Stack rules
 
 - Vite + React + TypeScript. No server-side framework.
-- Persistence: localStorage (settings, timer state, tasks, history, challenge) and
-  IndexedDB (audio blobs, background image). Never add a server or database.
+- Persistence: localStorage (settings, timer state, tasks, history, challenge,
+  focus task, language, track metadata) and IndexedDB (audio blobs, background
+  image, DB `pomodoro-files`). Never add a server or database.
 - CSS without frameworks. Animations via CSS only.
-- Vitest for timer logic (deadline tick, streak, per-task rollup). Keep these tests
-  passing; add tests for new non-trivial logic.
+- Vitest for timer logic (deadline tick, streak, per-task rollup), backup
+  parsing/base64 and other non-trivial logic. Keep these tests passing; add
+  tests for new non-trivial logic.
 - Do not add dependencies for a few lines of logic. Use what is already there.
-- PWA is hand-rolled (`public/manifest.webmanifest`, `public/sw.js`). Do not introduce
-  vite-plugin-pwa or similar tooling.
-- No telemetry, no analytics, no external data transfer. Alarm sounds are synthesized
-  with WebAudio; do not fetch audio files.
+- PWA is hand-rolled (`public/manifest.webmanifest`, `public/sw.js`). Do not
+  introduce vite-plugin-pwa or similar tooling. Service worker registration is
+  skipped when `isTauri()` is true.
+- No telemetry, no analytics, no external data transfer. Alarm sounds are
+  synthesized with WebAudio; do not fetch audio files.
+
+## Desktop wrapper (Tauri 2)
+
+- Keep the frontend shared; no separate desktop UI implementation.
+- `src-tauri/` contains the minimal Rust wrapper. Tauri identifier/app ID and
+  Wayland app ID: `io.github.vlaktaks.pomodoro`. Product name: `Pomodoro Timer`.
+  On Linux `glib::set_prgname` is used so Hyprland/Wayland sees the identifier.
+- Production embeds `dist/`; no local HTTP server, Python, browser or
+  localhost port. `bundle.active` is false; packaging is done in `aur/PKGBUILD`.
+- Permitted Tauri plugins/capabilities are deliberately minimal:
+  - `tauri-plugin-single-instance` (focus existing `main` window),
+  - `tauri-plugin-notification` (capability: `notification:allow-is-permission-granted`,
+    `notification:allow-request-permission`, `notification:allow-notify`),
+  - `tauri-plugin-opener` (capability: `opener:allow-open-url` scoped only to
+    `https://github.com/vlaktaks/pomodoro-timer`),
+  - a custom `local-only` navigation plugin allowing only embedded
+    `tauri://localhost` / `http://tauri.localhost` (and `http://localhost:5173`
+    in debug builds),
+  - a custom Rust command `save_export` that writes backup JSON to the fixed
+    `pomodoro-export.json` name(s) in Downloads with `create_new` (no arbitrary
+    paths) because WebKitGTK downloads of blob URLs do not work reliably.
+  Do not add filesystem, shell, upload, updater, tray, autostart or HTTP
+  plugins/capabilities. Keep capabilities and CSP at least as strict as in
+  `src-tauri/tauri.conf.json` and `src-tauri/capabilities/default.json`.
+- `src-tauri/tauri.conf.json` has `freezePrototype: true`, no global Tauri API,
+  and a restrictive CSP. Do not disable CSP/Tauri protections to fix issues.
+- WebKitGTK notes: media elements cannot load custom URI schemes; `Music.tsx`
+  fetches bundled tracks into blob URLs and preserves audio MIME types (IDB may
+  drop `Blob.type`). Do not revert to `audio.src = './music/...'` directly.
+- The timer credit guard in `App.tsx` (`finishedRef`) makes an expired session
+  credit at most once across boot/tick/suspend paths; preserve it.
+- Desktop staleness/update safety: app data lives under
+  `$XDG_DATA_HOME/io.github.vlaktaks.pomodoro`; never reset it on startup,
+  upgrades or uninstall. Never scan browser profiles automatically.
+- Alarm/notification only fire while the process is running; an expired session
+  while closed is credited silently on next launch. Do not add a daemon, tray
+  or autostart behavior without explicit approval.
 
 ## Commands
 
 ```bash
 npm install
-npm run dev      # development server
+npm run dev      # web development server
 npm run test     # Vitest
-npm run build    # tsc + vite build
-npm run preview  # serve dist
+npm run build    # tsc + vite build (web/PWA)
+npm run preview  # serve dist (web/PWA)
+npm run tauri build -- --no-bundle   # native desktop binary in src-tauri/target/release/pomodoro-timer
 ```
 
-`npm run build` must pass (strict TypeScript, `noUnusedLocals`) and `npm run test`
-must be green before committing.
+Rust checks (after touching `src-tauri/`):
 
-## Release and GitHub Pages
+```bash
+cd src-tauri
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+```
 
-- Merges to `main` run CI (test + build) only; they never deploy to GitHub Pages.
-- GitHub Pages is deployed exclusively from published releases: the
-  `release: published` event in `.github/workflows/ci.yml` builds the tagged
-  commit and deploys it. The live site therefore always matches the latest
-  released version, and online users only see changes after a release.
-- Release procedure (do this deliberately, at a chosen time — never as part of
-  ordinary merges):
-  1. Merge the desired changes to `main` and keep CI green.
-  2. Bump the version in `package.json` and add a `CHANGELOG.md` entry
-     (Keep a Changelog format).
-  3. Commit (`chore: release v<x.y.z>`), tag `v<x.y.z>`, push the tag.
-  4. Publish the release (`gh release create v<x.y.z>`); this triggers the
-     Pages deploy. Release notes are in English and include what's new
-     ("What's new in v<x.y.z>").
-  5. Update and push the AUR package (see "AUR package" below).
-- Never bump versions or create releases without explicit user instruction.
-- When the user asks for a bump, run the full release flow directly without
-  asking routine confirmation questions.
+`npm run build` and `npm run test` must pass (strict TypeScript,
+`noUnusedLocals`) before committing. Rust fmt/clippy must pass for desktop
+changes. Do not commit `src-tauri/target/` or `src-tauri/gen/schemas/`;
+`src-tauri/Cargo.lock` and `package-lock.json` must be committed.
 
-### Versioning
+## Versioning, release and GitHub Pages
 
 Semantic versioning with the major digit pinned at `0` until the user says the
 app is at 100% of its real version:
@@ -66,6 +101,28 @@ app is at 100% of its real version:
 - Heavy design changes or other large changes: bump the minor digit
   (`0.y.z` → `0.y+1.0`).
 - Never bump the major digit (`0`) for now.
+- Never bump versions, create tags/releases or publish to AUR/Pages without
+  explicit user instruction.
+
+Version declarations to bump together on a release: `package.json`,
+`src-tauri/Cargo.toml` (+ `src-tauri/Cargo.lock`), and the AUR pkgver later.
+`tauri.conf.json` intentionally omits version so Cargo.toml is used; the CLI
+`--version` reports `pomodoro-timer-web <Cargo package version>`.
+
+- Merges to `main` run CI (tests + web build + desktop build) only; they never
+  deploy to GitHub Pages or publish anything.
+- GitHub Pages is deployed exclusively from published releases: the
+  `release: published` event in `.github/workflows/ci.yml` builds the tagged
+  commit and deploys `dist/`. The live site always matches the latest released
+  version.
+- Release procedure (deliberate, only on explicit user request):
+  1. Merge changes to `main` and keep CI green.
+  2. Bump versions as above and add a `CHANGELOG.md` entry (Keep a Changelog
+     format, English).
+  3. Commit (`chore: release v<x.y.z>`), tag `v<x.y.z>`, push the tag.
+  4. Publish the release (`gh release create v<x.y.z>`); this triggers the
+     Pages deploy. Release notes are in English and include what's new.
+  5. Update and push the AUR package (see "AUR package" below).
 
 ## Branch protection
 
@@ -86,22 +143,31 @@ app is at 100% of its real version:
 
 ## AUR package
 
-- `aur/PKGBUILD` + `aur/.SRCINFO` define the AUR package `pomodoro-timer-web` (name is distinct; `pomodoro-timer` on AUR belongs to a different project).
-- The package builds the app from source (npm ci + build) and installs it
-  app-style: a desktop entry plus a launcher that serves the built app locally
-  and opens it chrome-less. The app also supports PWA install in the browser.
+- `aur/PKGBUILD` + `aur/.SRCINFO` define the AUR package `pomodoro-timer-web`
+  (name is distinct; `pomodoro-timer` on AUR belongs to a different project).
+- The package builds the native Tauri binary from source (`npm ci` +
+  `npm run tauri build -- --no-bundle`) and installs
+  `/usr/bin/pomodoro-timer-web`, icons under `hicolor`, and
+  `/usr/share/applications/io.github.vlaktaks.pomodoro.desktop`. No Python,
+  browser launcher, local server or PWA install step.
+- `pkgver`/`pkgrel`, source URL and `sha256sums` are release metadata. Do not
+  touch them without an explicit release request. The current production
+  entries still reference the v0.2.1 tag archive (which predates the Tauri
+  code); do not fabricate checksums. For local packaging tests use an isolated
+  copy of the PKGBUILD outside the repository with a local source archive and
+  its real checksum; never commit that temporary metadata.
 - AUR updates mirror the Pages release flow: on each release (including when
-  the user asks for a bump), bump `pkgver` + `sha256sums` in the PKGBUILD and
-  `.SRCINFO` and push to the AUR repo
+  the user asks for a bump), bump `pkgver`, update source URL/sha256sums in
+  `aur/PKGBUILD` + `aur/.SRCINFO` (regenerate with `makepkg --printsrcinfo`),
+  and push to the AUR repo
   (`ssh://aur@aur.archlinux.org/pomodoro-timer-web.git`) using the dedicated
   key `~/.ssh/pomodoro-timer-aur` — do this directly as part of the release.
   Verify with the AUR RPC (`Version` = `x.y.z-1`) and `yay -Qua`.
-- Never bump the version or resubmit to AUR except as part of an explicit user
-  request to bump/release.
+- Keep `PKGBUILD` and `.SRCINFO` synchronized. `arch` is `('x86_64' 'aarch64')`.
 
 ## Language conventions
 
-- UI text: Dutch.
+- UI text: Dutch (existing i18n dictionary has nl/en; keep both in sync).
 - Code, comments, commit messages, docs: English.
 - Commit messages: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`).
 
@@ -109,4 +175,12 @@ app is at 100% of its real version:
 
 - Never commit secrets, tokens, or machine-specific values; there are none by design.
 - `.env*` is ignored; this project needs no environment variables.
-- Keep the app idempotent and reproducible: one install command, no undocumented steps.
+- Backup/import: full backups include media blobs as base64 (`format:
+  pomodoro-backup`, `formatVersion: 1`); validation must reject malformed or
+  unsupported input before writing anything. Legacy v0.2.1 exports have no
+  `files` key: leave existing media untouched, restore available fields, and
+  document that media/timer/language/focus task cannot be transferred from them.
+- Never delete or overwrite user data on startup/upgrade. Import requires
+  explicit confirmation and reloads after persisting.
+- Keep the app idempotent and reproducible: one install command, no
+  undocumented steps.

@@ -34,6 +34,20 @@ conventions before submitting.
    npm run build
    ```
 
+   For changes under `src-tauri/`, also run the Rust checks and the native
+   build:
+
+   ```bash
+   cd src-tauri
+   cargo fmt --check
+   cargo clippy --all-targets -- -D warnings
+   cd ..
+   npm run tauri build -- --no-bundle
+   ```
+
+   Linux build prerequisites on Arch: `nodejs`, `npm`, `rust` (cargo),
+   `pkgconf`, `gtk3`, `webkit2gtk-4.1`, `libsoup3`, `dbus`.
+
 4. Open a pull request describing what changed and why.
 
 ## Before opening a pull request
@@ -43,6 +57,10 @@ conventions before submitting.
 - Follow Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`).
 - No new dependencies for a few lines of logic; no telemetry, analytics, or
   external data transfer; alarm sounds are synthesized with WebAudio.
+- Preserve the shared frontend: the desktop wrapper lives in `src-tauri/` and
+  must not require a local server, browser or extra Tauri plugins/capabilities
+  beyond the documented minimal set. Keep `aur/PKGBUILD` and `aur/.SRCINFO` in
+  sync; version bumps and releases are maintainer-only.
 
 ## Code of Conduct
 
