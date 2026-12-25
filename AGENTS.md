@@ -181,6 +181,9 @@ Version declarations to bump together on a release: `package.json`,
   `files` key: leave existing media untouched, restore available fields, and
   document that media/timer/language/focus task cannot be transferred from them.
 - Never delete or overwrite user data on startup/upgrade. Import requires
-  explicit confirmation and reloads after persisting.
+  explicit confirmation and reloads after persisting. `applyBackup` must decode
+  and validate everything before writing, restore previous localStorage keys if
+  a write or the atomic IndexedDB media transaction fails, and keep legacy
+  imports from touching media. Do not remove the rollback or size/count limits.
 - Keep the app idempotent and reproducible: one install command, no
   undocumented steps.

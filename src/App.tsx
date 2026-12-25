@@ -15,7 +15,7 @@ import { playAlarm } from './lib/alarm';
 import { notify } from './lib/notify';
 import { applyBackup, buildBackup, parseBackup, type StoredTrack } from './lib/backup';
 import { FACTS } from './lib/facts';
-import { creditSession } from './lib/credit';
+import { claimSession, creditSession } from './lib/credit';
 import { christmasActive } from './lib/theme';
 import { t, type Lang } from './lib/i18n';
 import { LangContext } from './lib/lang';
@@ -172,9 +172,7 @@ export default function App() {
     (silent: boolean) => {
       const s = settingsRef.current;
       const tState = timerRef.current;
-      const sessionKey = `${tState.mode}:${tState.startedAt ?? ''}:${tState.endsAt ?? ''}`;
-      if (finishedRef.current === sessionKey) return;
-      finishedRef.current = sessionKey;
+      if (!claimSession(finishedRef, tState)) return;
       const mode = tState.mode;
       const seconds = Math.round(durationMs(mode, s.durations) / 1000);
       // Credit lands on the day the session started, not the day it finished.

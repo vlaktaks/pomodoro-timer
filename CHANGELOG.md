@@ -18,8 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the GitHub link in the system browser instead of the webview.
 - Full JSON backup/import: export now also contains timer state, focused task,
   language and media blobs (imported music and background image); importing is
-  validated, confirmed by the user, updates media atomically and reloads.
-  Legacy media-less exports are still accepted. In the desktop app export is
+  validated, confirmed by the user, persists text with rollback on failure and
+  replaces media in one IndexedDB transaction, then reloads. A failed import
+  preserves the existing text and media instead of leaving a partial state;
+  imports are bounded in size/count. Legacy media-less exports are still
+  accepted. In the desktop app export is
   written to Downloads without overwriting existing files.
 - Tests for backup parsing and base64 media round-tripping; Rust CLI
   `--version` reporting preserved as `pomodoro-timer-web <version>`.
@@ -40,7 +43,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Expired timer sessions are credited at most once across boot, tick and
-  resume paths (`App.tsx` credit guard).
+  resume paths (`claimSession` guard in `src/lib/credit.ts` / `App.tsx`).
+- Break sessions no longer add their duration to the focused task's focused
+  time (only focus-mode sessions count).
 - Desktop music playback works around WebKitGTK's rejection of custom URI
   schemes by loading bundled tracks through local blob URLs and preserving
   audio MIME types for IndexedDB blobs.

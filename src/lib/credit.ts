@@ -1,5 +1,16 @@
-import type { DayRecord, Mode, Task } from '../types';
+import type { DayRecord, Mode, Task, TimerState } from '../types';
 import { emptyDay } from '../types';
+
+/**
+ * Remember which finished session was already credited so boot, tick and
+ * resume paths cannot credit the same deadline twice.
+ */
+export function claimSession(seen: { current: string | null }, state: TimerState): boolean {
+  const key = `${state.mode}:${state.startedAt ?? ''}:${state.endsAt ?? ''}`;
+  if (seen.current === key) return false;
+  seen.current = key;
+  return true;
+}
 
 /**
  * Credit a finished session to a specific day. The day is passed in (the day the
@@ -24,8 +35,9 @@ export function creditSession(
       counts: { ...cur.counts, [mode]: cur.counts[mode] + 1 },
     },
   };
-  const nextTasks = taskId
-    ? tasks.map((t) => (t.id === taskId ? { ...t, focusedSeconds: t.focusedSeconds + seconds } : t))
-    : tasks;
+  const nextTasks =
+    mode === 'focus' && taskId
+      ? tasks.map((t) => (t.id === taskId ? { ...t, focusedSeconds: t.focusedSeconds + seconds } : t))
+      : tasks;
   return { history: nextHistory, tasks: nextTasks };
 }

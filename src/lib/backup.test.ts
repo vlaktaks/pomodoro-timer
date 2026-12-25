@@ -64,6 +64,21 @@ describe('parseBackup', () => {
     expect(Object.keys(parsed.files ?? {}).sort()).toEqual(['bg-image', 'u1']);
   });
 
+  it('rejects invalid history keys including __proto__', () => {
+    const protoHistory = JSON.parse('{"__proto__":{"focusedSeconds":1}}');
+    expect(() => parseBackup(JSON.stringify({ ...legacyExport, history: protoHistory }))).toThrow(
+      'invalid-history-day',
+    );
+    expect(() =>
+      parseBackup(JSON.stringify({ ...legacyExport, history: { 'not-a-date': { focusedSeconds: 1 } } })),
+    ).toThrow('invalid-history-day');
+  });
+
+  it('rejects excessive track counts', () => {
+    const tracks = Array.from({ length: 257 }, (_, i) => ({ id: `t${i}`, name: `${i}.mp3` }));
+    expect(() => parseBackup(JSON.stringify({ ...legacyExport, tracks }))).toThrow('too-many-tracks');
+  });
+
   it('rejects invalid or unrelated JSON', () => {
     expect(() => parseBackup('not json')).toThrow('invalid-json');
     expect(() => parseBackup('{}')).toThrow('invalid-backup');

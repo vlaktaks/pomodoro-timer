@@ -1,7 +1,7 @@
 import type { Challenge, DayRecord, Priority, Settings, Task, TaskStatus, TimerState } from '../types';
 import { DEFAULT_CHALLENGE, DEFAULT_SETTINGS } from '../types';
 import type { Lang } from './i18n';
-import { BG_IMAGE_ID, KEYS, getFile, replaceFiles, saveJSON } from './storage';
+import { BG_IMAGE_ID, KEYS, getFile, replaceFiles, saveJSONAll } from './storage';
 
 export interface StoredTrack {
   id: string;
@@ -39,6 +39,10 @@ export interface BackupSource {
 }
 
 const CHUNK = 0x8000;
+const MAX_TRACKS = 256;
+const MAX_TASKS = 10_000;
+const MAX_MEDIA_BYTES = 256 * 1024 * 1024;
+const MAX_BASE64_CHARS = Math.ceil((MAX_MEDIA_BYTES * 4) / 3) + 4;
 
 export function bytesToBase64(bytes: Uint8Array): string {
   let binary = '';
@@ -121,6 +125,7 @@ function parseTimer(raw: unknown): TimerState {
 
 function parseTasks(raw: unknown): Task[] {
   if (!Array.isArray(raw)) throw new Error('invalid-tasks');
+  if (raw.length > MAX_TASKS) throw new Error('too-many-tasks');
   return raw.map((item) => {
     if (!isRecord(item) || typeof item.id !== 'string' || typeof item.title !== 'string') {
       throw new Error('invalid-task');
@@ -152,6 +157,7 @@ function parseHistory(raw: unknown): Record<string, DayRecord> {
   if (!isRecord(raw)) throw new Error('invalid-history');
   const out: Record<string, DayRecord> = {};
   for (const [key, value] of Object.entries(raw)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) throw new Error('invalid-history-day');
     if (!isRecord(value)) throw new Error('invalid-history-day');
     const counts = isRecord(value.counts) ? value.counts : {};
     out[key] = {
@@ -179,6 +185,7 @@ function parseChallenge(raw: unknown): Challenge {
 
 function parseTracks(raw: unknown): StoredTrack[] {
   if (!Array.isArray(raw)) return [];
+  if (raw.length > MAX_TRACKS) throw new Error('too-many-tracks');
   const out: StoredTrack[] = [];
   for (const item of raw) {
     if (!isRecord(item) || typeof item.id !== 'string' || typeof item.name !== 'string') {
@@ -196,11 +203,14 @@ function parseTracks(raw: unknown): StoredTrack[] {
 function parseFiles(raw: unknown, allowedIds: Set<string>): Record<string, BackupFile> {
   if (!isRecord(raw)) throw new Error('invalid-files');
   const out: Record<string, BackupFile> = {};
+  let encodedLength = 0;
   for (const [id, value] of Object.entries(raw)) {
     if (!allowedIds.has(id)) continue;
     if (!isRecord(value) || typeof value.type !== 'string' || typeof value.data !== 'string') {
       throw new Error('invalid-file');
     }
+    encodedLength += value.data.length;
+    if (encodedLength > MAX_BASE64_CHARS) throw new Error('backup-too-large');
     out[id] = { type: value.type || 'application/octet-stream', data: value.data };
   }
   return out;
@@ -263,7 +273,10 @@ export async function buildBackup(source: BackupSource, appVersion: string): Pro
   return JSON.stringify(payload, null, 2);
 }
 
-/** Decode all blobs first, then atomically replace media and persist text data. */
+/**
+ * Decode all blobs first, then persist text with rollback support. Media is
+ * replaced in one IndexedDB transaction last; if that fails, text is restored.
+ */
 export async function applyBackup(backup: ParsedBackup): Promise<void> {
   let entries: [string, Blob][] | null = null;
   if (backup.files !== null) {
@@ -279,14 +292,23 @@ export async function applyBackup(backup: ParsedBackup): Promise<void> {
     }
   }
 
-  if (entries !== null) await replaceFiles(entries);
+  const rollbackText = saveJSONAll([
+    [KEYS.settings, backup.settings],
+    [KEYS.timer, backup.timer],
+    [KEYS.tasks, backup.tasks],
+    [KEYS.history, backup.history],
+    [KEYS.challenge, backup.challenge],
+    [KEYS.focusTask, backup.focusTaskId],
+    [KEYS.lang, backup.lang],
+    [KEYS.tracks, backup.tracks],
+  ]);
 
-  saveJSON(KEYS.settings, backup.settings);
-  saveJSON(KEYS.timer, backup.timer);
-  saveJSON(KEYS.tasks, backup.tasks);
-  saveJSON(KEYS.history, backup.history);
-  saveJSON(KEYS.challenge, backup.challenge);
-  saveJSON(KEYS.focusTask, backup.focusTaskId);
-  saveJSON(KEYS.lang, backup.lang);
-  saveJSON(KEYS.tracks, backup.tracks);
+  if (entries !== null) {
+    try {
+      await replaceFiles(entries);
+    } catch (e) {
+      rollbackText();
+      throw e;
+    }
+  }
 }
