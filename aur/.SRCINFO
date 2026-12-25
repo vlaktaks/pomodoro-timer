@@ -1,10 +1,9 @@
 pkgbase = pomodoro-timer-web
 	pkgdesc = Standalone desktop Pomodoro timer with tasks, streaks, daily challenge, local music, statistics and shortcuts
-	pkgver = 0.2.1
+	pkgver = 0.3.0
 	pkgrel = 1
 	url = https://github.com/vlaktaks/pomodoro-timer
 	arch = x86_64
-	arch = aarch64
 	license = MIT
 	makedepends = nodejs
 	makedepends = npm
@@ -24,7 +23,7 @@ pkgbase = pomodoro-timer-web
 	depends = libsoup3
 	depends = pango
 	depends = webkit2gtk-4.1
-	source = pomodoro-timer-web-0.2.1.tar.gz::https://github.com/vlaktaks/pomodoro-timer/archive/refs/tags/v0.2.1.tar.gz
+	source = pomodoro-timer-web-0.3.0.tar.gz::https://github.com/vlaktaks/pomodoro-timer/archive/refs/tags/v0.3.0.tar.gz
 	sha256sums = b356ae16e48e795419a56a6881703f9bfa2f4fbe002fea26697f2f0dc282c7ad
 
 pkgname = pomodoro-timer-web
