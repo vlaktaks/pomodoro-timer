@@ -17,7 +17,7 @@ arch=('x86_64')
 makedepends=('nodejs' 'npm' 'rust' 'pkgconf' 'gtk3' 'webkit2gtk-4.1' 'libsoup3' 'dbus')
 depends=('cairo' 'dbus' 'desktop-file-utils' 'gdk-pixbuf2' 'glib2' 'gtk3' 'hicolor-icon-theme' 'libsoup3' 'pango' 'webkit2gtk-4.1')
 source=("${pkgname}-${pkgver}.tar.gz::https://github.com/vlaktaks/pomodoro-timer/archive/refs/tags/v${pkgver}.tar.gz")
-sha256sums=('b356ae16e48e795419a56a6881703f9bfa2f4fbe002fea26697f2f0dc282c7ad')
+sha256sums=('e74951b488a0af92dc5b8934048ea128d0832eae7f2161ac12590ba272684dd7')
 
 build() {
   cd "${srcdir}/pomodoro-timer-${pkgver}"
