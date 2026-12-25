@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.3.0] — 2026-12-25
 
 ### Added
 
@@ -29,16 +29,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- AUR package now builds the native Tauri binary from source
-  (`x86_64`/`aarch64`) and installs `/usr/bin/pomodoro-timer-web`, PNG icons in
-  `hicolor` and an `io.github.vlaktaks.pomodoro.desktop` entry in place of the
-  Python/browser launcher. Release metadata (`pkgver`, `pkgrel`, source URL and
-  checksum) is unchanged until a release is published.
+- AUR package now builds the native Tauri binary from source (`x86_64`) and
+  installs `/usr/bin/pomodoro-timer-web`, PNG icons in `hicolor` and an
+  `io.github.vlaktaks.pomodoro.desktop` entry in place of the Python/browser
+  launcher. `aarch64` is not advertised in this release because it has not been
+  verified on hardware or a supported build environment.
 - CI additionally builds and checks the desktop target on Linux; GitHub Pages
   continues to deploy only from published releases.
 - README/AGENTS/CONTRIBUTING document desktop build requirements, security and
-  privacy boundaries, data locations, migration limits, and the release/AUR
-  procedure.
+  privacy boundaries, data locations, migration (including recovery of v0.2.1
+  browser data), and the release/AUR procedure.
 
 ### Fixed
 
@@ -51,6 +51,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   audio MIME types for IndexedDB blobs.
 - Desktop backup export uses a native fixed-name Downloads write because
   WebKitGTK blob downloads were not delivered.
+
+[0.3.0]: https://github.com/vlaktaks/pomodoro-timer/releases/tag/v0.3.0
 
 ## [0.2.1] — 2026-12-24
 

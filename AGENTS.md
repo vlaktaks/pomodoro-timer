@@ -105,7 +105,8 @@ app is at 100% of its real version:
   explicit user instruction.
 
 Version declarations to bump together on a release: `package.json`,
-`src-tauri/Cargo.toml` (+ `src-tauri/Cargo.lock`), and the AUR pkgver later.
+`package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, and the AUR
+`pkgver` (with the archive checksum finalized after the tag exists).
 `tauri.conf.json` intentionally omits version so Cargo.toml is used; the CLI
 `--version` reports `pomodoro-timer-web <Cargo package version>`.
 
@@ -116,13 +117,23 @@ Version declarations to bump together on a release: `package.json`,
   commit and deploys `dist/`. The live site always matches the latest released
   version.
 - Release procedure (deliberate, only on explicit user request):
-  1. Merge changes to `main` and keep CI green.
-  2. Bump versions as above and add a `CHANGELOG.md` entry (Keep a Changelog
-     format, English).
-  3. Commit (`chore: release v<x.y.z>`), tag `v<x.y.z>`, push the tag.
+  1. Verify `main` is clean/synchronized and CI green. Run `npm ci`,
+     `npm run test`, `npm run build`, `npm audit`, Rust fmt/clippy/test,
+     `npm run tauri build -- --no-bundle`, secret scanning, and a RustSec audit
+     (`cargo audit`) plus independent security/code review; resolve
+     release-blocking findings and document any non-blocking advisories.
+  2. On a release branch, bump versions as above and move the `CHANGELOG.md`
+     entry to the new version (Keep a Changelog format, English), update docs,
+     commit (`chore(release): prepare v<x.y.z>`), open/merge a PR to `main` and
+     keep required CI green.
+  3. Tag `v<x.y.z>` on the verified `main` commit and push the tag.
   4. Publish the release (`gh release create v<x.y.z>`); this triggers the
-     Pages deploy. Release notes are in English and include what's new.
-  5. Update and push the AUR package (see "AUR package" below).
+     Pages deploy. Release notes are in English and include what's new,
+     installation/upgrade and migration instructions.
+  5. Download the actual published tag archive, compute its SHA-256, update
+     `pkgver`, source URL, `sha256sums` and architecture in `aur/PKGBUILD` +
+     `aur/.SRCINFO`, verify a full package build, commit/push the
+     packaging-only commit and push to the AUR repository (see below).
 
 ## Branch protection
 
@@ -151,19 +162,23 @@ Version declarations to bump together on a release: `package.json`,
   `/usr/share/applications/io.github.vlaktaks.pomodoro.desktop`. No Python,
   browser launcher, local server or PWA install step.
 - `pkgver`/`pkgrel`, source URL and `sha256sums` are release metadata. Do not
-  touch them without an explicit release request. The current production
-  entries still reference the v0.2.1 tag archive (which predates the Tauri
-  code); do not fabricate checksums. For local packaging tests use an isolated
-  copy of the PKGBUILD outside the repository with a local source archive and
-  its real checksum; never commit that temporary metadata.
+  touch them without an explicit release request. Never fabricate checksums:
+  after the GitHub tag is published, download the actual tag archive, compute
+  its SHA-256 and update the metadata in a separate packaging-only commit.
+  For local packaging tests use an isolated copy of the PKGBUILD outside the
+  repository with a local source archive and its real checksum; never commit
+  that temporary metadata.
 - AUR updates mirror the Pages release flow: on each release (including when
   the user asks for a bump), bump `pkgver`, update source URL/sha256sums in
   `aur/PKGBUILD` + `aur/.SRCINFO` (regenerate with `makepkg --printsrcinfo`),
-  and push to the AUR repo
+  verify with the actual published source archive, commit/push the packaging
+  update, then push to the AUR repo
   (`ssh://aur@aur.archlinux.org/pomodoro-timer-web.git`) using the dedicated
   key `~/.ssh/pomodoro-timer-aur` — do this directly as part of the release.
   Verify with the AUR RPC (`Version` = `x.y.z-1`) and `yay -Qua`.
-- Keep `PKGBUILD` and `.SRCINFO` synchronized. `arch` is `('x86_64' 'aarch64')`.
+- Keep `PKGBUILD` and `.SRCINFO` synchronized. `arch` is `('x86_64')`; do not
+  claim `aarch64` support without verification on a supported build
+  environment and hardware.
 
 ## Language conventions
 

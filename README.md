@@ -14,9 +14,11 @@ One shared React + TypeScript + Vite frontend ships in two forms:
   directory, so it needs no browser, local HTTP server, Python or internet
   connection.
 
-The repository on `main` contains the next release's desktop integration; the
-currently published AUR package and GitHub Pages site still serve the latest
-published release (v0.2.1) until a release is deliberately created.
+Current release: **v0.3.0** (2026-12-25). The GitHub Pages site serves the same
+shared web/PWA build, and the AUR package `pomodoro-timer-web` installs the
+standalone desktop application. Users upgrading from the browser-based v0.2.1
+AUR launcher should follow the migration instructions below before clearing
+the old localhost site data from their browser.
 
 [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/vlaktaks/pomodoro-timer/actions/workflows/ci.yml/badge.svg)](https://github.com/vlaktaks/pomodoro-timer/actions/workflows/ci.yml)
@@ -51,7 +53,7 @@ npm run tauri build -- --no-bundle
 
 The native binary is written to `src-tauri/target/release/pomodoro-timer`.
 Run it with `--version` for the command-line version report
-(`pomodoro-timer-web 0.2.1`). `npm run tauri dev` starts the desktop app against
+(`pomodoro-timer-web 0.3.0`). `npm run tauri dev` starts the desktop app against
 the Vite dev server; that development server is not used by the installed
 production build.
 
@@ -78,18 +80,16 @@ yay -S pomodoro-timer-web
 > The AUR package name is `pomodoro-timer-web` (a distinct name — the unscoped
 > `pomodoro-timer` AUR package is a different project).
 >
-> **Release status:** the currently published AUR package (v0.2.1) still
-> contains the previous launcher (Python HTTP server + Chromium/Edge app
-> window). The native Tauri packaging in this repository is unreleased and
-> becomes available from the same `yay -S pomodoro-timer-web` command only
-> after the next release is published. The current live GitHub Pages site is
-> likewise still v0.2.1.
+> v0.3.0 replaces the old launcher (Python HTTP server + Chromium/Edge app
+> window) with a standalone Tauri desktop application. Existing v0.2.1 users
+> should export their data before upgrading; see
+> [Migrating from v0.2.1](#migrating-from-v021) below.
 
-After that future release the package builds the Tauri binary from source and
-installs it as `/usr/bin/pomodoro-timer-web` with a desktop entry and icons
-under `/usr/share`. No Python server, browser profile, localhost port or manual
-PWA installation is involved. Package upgrades and removal never delete
-personal data.
+The package builds the Tauri binary from source and installs it as
+`/usr/bin/pomodoro-timer-web` with a desktop entry and icons under
+`/usr/share`. No Python server, browser profile, localhost port or manual PWA
+installation is involved. Package upgrades and removal never delete personal
+data.
 
 ### Desktop behaviour and platform support
 
@@ -103,9 +103,23 @@ personal data.
   WebAudio; bundled and imported music use local/IndexedDB blobs.
 - No local HTTP listener, no external browser on startup, no updater, no tray
   icon, no daemon and no autostart entry.
-- Tested on x86_64 Omarchy/Hyprland (Wayland) including 1.25 fractional
-  scaling. `aarch64` is declared in the AUR package but is not verified on
-  hardware in this repository's test environment.
+- Supported architecture: **x86_64** on Arch/Omarchy/Hyprland Wayland, tested
+  including 1.25 fractional scaling. `aarch64`, Windows and macOS are not
+  advertised or supported by this release (not verified on hardware or a
+  supported build environment).
+- Known limitations:
+  - Native alarms and notifications only fire while the desktop process is
+    running. If the app is fully closed, an expired session is credited once
+    silently when it is started again.
+  - There is no tray icon, autostart entry, background daemon or automatic
+    updater; updates are handled by the system package manager / release flow.
+  - Timer deadlines follow the system wall clock. Changing the system clock
+    changes when a running deadline expires; no monotonic-clock override is
+    implemented.
+  - The application is a standalone Tauri wrapper around the existing web
+    frontend using system WebKitGTK; it is not a native GTK rewrite.
+  - Imported media blobs cannot be transferred by the legacy v0.2.1 JSON
+    export; see migration below.
 
 ### Verify
 
@@ -114,6 +128,18 @@ npm ci
 npm run test    # Vitest: timer logic, streak, task rollup, backup parsing/base64
 npm run build   # TypeScript check + web/PWA bundle
 npm run preview # serve the built web bundle
+npm audit       # npm dependency audit against the committed lockfile
+```
+
+Desktop/Rust verification:
+
+```bash
+cd src-tauri
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+cd ..
+npm run tauri build -- --no-bundle
 ```
 
 Manual checks (web and desktop):
@@ -169,18 +195,65 @@ where assets are already embedded.
   confirmation, then replaces media and text data and reloads. A
   full backup replaces the stored media; importing a legacy media-less export
   leaves existing media files in place.
-- Legacy v0.2.1 browser exports contain settings, tasks, history, challenge
-  and track metadata, but **no media blobs, timer state, focus task or
-  language**. Importing one restores the available fields; re-add imported
-  music and the custom background image manually because the old export
-  cannot contain them.
-- **Migrating from the old AUR launcher:** the old launcher stored data in a
-  browser profile under the origin `http://127.0.0.1:4173`. The desktop app
-  does not read browser profiles automatically. Before upgrading, open the old
-  app, export its JSON via Settings, install the new desktop app, use Import
-  and re-add any music/background media (as noted above). After the next
-  release, the updated web/PWA app can also export a full backup including
-  media. Do not delete the old browser profile until the import is verified.
+### Migrating from v0.2.1
+
+The v0.2.1 AUR launcher stored its data in the user's existing default
+Chromium/Edge profile under the origin `http://127.0.0.1:4173`; it did not
+create a dedicated Pomodoro profile. The v0.3.0 desktop app does not read
+browser profiles automatically and never deletes them. Do not delete your
+everyday browser profile, because it contains unrelated browsing data.
+
+**If you still have v0.2.1 installed (recommended):**
+
+1. Open the existing v0.2.1 browser-based app.
+2. Export your data via Settings > "Exporteer alle data (JSON)" **before**
+   upgrading.
+3. Upgrade the package (`yay -S pomodoro-timer-web`) and launch the new
+   standalone desktop app.
+4. Import the JSON in the desktop app via Settings > "Importeer back-up
+   (JSON)".
+5. Verify tasks, settings, statistics, streaks and challenge data.
+6. Remove the imported legacy music entries that cannot play (using the `×`
+   remove button next to each track), then re-add your own music files and
+   your custom background image manually.
+
+The v0.2.1 export contains tasks, settings, history, challenge and track
+metadata, but **no media blobs, timer state, focus task or language**. Do not
+expect v0.2.1 to export a full-media backup; the full-media format is new in
+v0.3.0.
+
+**If you already upgraded before exporting:**
+
+Your old data remains in the browser profile that used
+`http://127.0.0.1:4173`. Recover it safely without modifying the new app:
+
+1. Obtain a trusted copy of the v0.2.1 source (for example the `v0.2.1` GitHub
+   tag archive), install dependencies and build `dist/` locally (`npm ci`,
+   `npm run build`).
+2. Check whether the old launcher's temporary server is still listening on
+   port 4173 (`ss -ltnp | grep ':4173'`). Upgrading the package does not stop
+   that background Python process. If the listener is the verified old
+   Pomodoro server (`python3 -m http.server 4173 --directory
+   /usr/share/pomodoro-timer-web`), stop only that exact PID and confirm the
+   port is free; do not stop any unrelated service or process.
+3. Serve the old build **only on loopback** with the same origin the old
+   launcher used, e.g. from the v0.2.1 source directory:
+   `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`.
+4. Open `http://127.0.0.1:4173/` in the same browser profile/application that
+   previously ran the old AUR launcher, and use Settings > Export JSON.
+5. Stop the temporary server, import the JSON into v0.3.0, remove the stale
+   legacy music entries with their `×` buttons, re-add your own media and your
+   custom background image, and verify the data.
+6. Do not delete the browser profile. After verifying the import, you may
+   optionally clear site data for `http://127.0.0.1:4173` only.
+
+This temporary server is only a recovery aid for old localhost-origin data; it
+is not part of v0.3.0 and must never be bound to non-loopback interfaces.
+
+**GitHub Pages / PWA users:** the web origin is unchanged, so existing browser
+data stays in place after the v0.3.0 Pages deploy. The updated web app can
+export a full backup including media, which can also be imported into the
+desktop app. The desktop app does not automatically import browser data.
 
 ### Security and privacy architecture
 
@@ -210,17 +283,23 @@ where assets are already embedded.
 
 Merges to `main` run CI only and never deploy or publish. To release:
 
-1. Bump the version in `package.json` and `src-tauri/Cargo.toml` (update
-   `src-tauri/Cargo.lock` with `cargo check`), add a `CHANGELOG.md` entry and
-   commit.
-2. Tag `v<version>` and push the tag.
-3. Publish the GitHub release (`gh release create v<version>`); this triggers
+1. Verify the tree on `main` is clean and CI is green; run `npm ci`,
+   `npm run test`, `npm run build`, `npm audit`, the Rust fmt/clippy/test
+   commands, `npm run tauri build -- --no-bundle`, and the release security
+   checks (including RustSec/cargo audit) before publishing.
+2. On a release branch, bump the version in `package.json`,
+   `package-lock.json`, `src-tauri/Cargo.toml` and `src-tauri/Cargo.lock`,
+   move the `CHANGELOG.md` entry to the new version, update docs, merge the
+   release PR into `main`.
+3. Tag `v<version>` on the verified `main` commit and push the tag.
+4. Publish the GitHub release (`gh release create v<version>`); this triggers
    the Pages build/deploy from the tagged commit.
-4. Update `aur/PKGBUILD` (`pkgver`, tag source URL, new archive `sha256sums`)
-   and regenerate `aur/.SRCINFO` with `makepkg --printsrcinfo`, then push to
-   the AUR repository using the dedicated key. The current PKGBUILD/SRCINFO
-   keep the v0.2.1 source URL and checksum until that release step; do not
-   update them without a release.
+5. Download the **actual** published tag archive, compute its SHA-256, update
+   `pkgver`, source URL, `sha256sums` and `arch` in `aur/PKGBUILD` plus
+   `aur/.SRCINFO` (regenerated with `makepkg --printsrcinfo`), verify a full
+   package build, commit/push the packaging-only commit to GitHub, then push
+   the same `PKGBUILD`/`.SRCINFO` to the AUR repository using the dedicated
+   key. Never fabricate or reuse a checksum.
 
 ### Contributing
 
