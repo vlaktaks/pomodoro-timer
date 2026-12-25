@@ -6,7 +6,19 @@ import { useT } from '../lib/lang';
 interface TrackMeta {
   id: string;
   name: string;
+  type?: string; // user audio MIME type (WebKitGTK needs it on blob URLs)
   url?: string; // built-in track served from public/music; user tracks use IndexedDB blobs
+}
+
+function audioMime(name: string, declared?: string): string {
+  if (declared) return declared;
+  const ext = name.toLowerCase().split('.').pop();
+  if (ext === 'mp3') return 'audio/mpeg';
+  if (ext === 'ogg' || ext === 'oga') return 'audio/ogg';
+  if (ext === 'wav') return 'audio/wav';
+  if (ext === 'flac') return 'audio/flac';
+  if (ext === 'm4a' || ext === 'aac') return 'audio/mp4';
+  return 'audio/mpeg';
 }
 
 // Bundled relaxing tracks (Kevin MacLeod, CC BY 4.0 — credited in the panel).
@@ -24,6 +36,7 @@ export default function Music() {
   const [volume, setVolume] = useState(70);
   const audioRef = useRef<HTMLAudioElement>(null);
   const urlRef = useRef<string | null>(null);
+  const loadSeq = useRef(0);
 
   useEffect(() => {
     saveJSON(KEYS.tracks, tracks);
@@ -44,19 +57,29 @@ export default function Music() {
   const loadTrack = async (index: number) => {
     const track = allTracks[index];
     if (!track || !audioRef.current) return;
-    if (urlRef.current) {
-      URL.revokeObjectURL(urlRef.current);
-      urlRef.current = null;
+    const seq = ++loadSeq.current;
+    let blob: Blob | undefined;
+    try {
+      if (track.url) {
+        // WebKitGTK's GStreamer player rejects Tauri's custom URI scheme;
+        // fetching the bundled asset into a blob URL plays in both web and desktop.
+        const response = await fetch(track.url);
+        if (!response.ok) return;
+        blob = await response.blob();
+      } else {
+        blob = await getFile(track.id);
+      }
+    } catch {
+      return;
     }
-    if (track.url) {
-      audioRef.current.src = track.url;
-    } else {
-      const blob = await getFile(track.id);
-      if (!blob) return;
-      urlRef.current = URL.createObjectURL(blob);
-      audioRef.current.src = urlRef.current;
-    }
-    void audioRef.current.play();
+    if (!blob || seq !== loadSeq.current || !audioRef.current) return;
+    const type = audioMime(track.name, track.type);
+    if (blob.type !== type) blob = new Blob([blob], { type });
+    if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+    const url = URL.createObjectURL(blob);
+    urlRef.current = url;
+    audioRef.current.src = url;
+    void audioRef.current.play().catch(() => {});
     setCurrent(index);
   };
 
@@ -73,7 +96,7 @@ export default function Music() {
     for (const file of Array.from(files)) {
       const id = uid();
       await putFile(id, file);
-      added.push({ id, name: file.name });
+      added.push({ id, name: file.name, type: file.type || undefined });
     }
     setTracks((prev) => [...prev, ...added]);
   };
